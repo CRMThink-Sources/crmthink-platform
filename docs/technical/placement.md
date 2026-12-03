@@ -47,13 +47,20 @@ Toda escrita entra em `admin_audit_log` com ator `bitrix:<id>`, papel `operator`
 `summary {via:'placement', userName}`. Acesso negado grava `placement.open_denied`. Sem
 migration: a coluna do ator é texto livre.
 
-## Registro da aba (manual)
+## Registro da aba
 
-A aba é criada à mão no portal CRMThink (o `placement.bind` não é feito pela plataforma):
+O `placement.bind` só vale em contexto de aplicação, e antes da aba existir não há token nem
+`BX24` no console. Por isso **abrir o app pelo menu do portal registra a aba**:
 
-1. Criar o app interno no portal `crmthink.bitrix24.com.br` e cadastrá-lo no registro de apps da plataforma
-   (o `client_id` é o que valida o `AUTH_ID`); definir `PLACEMENT_APP_CODE`.
-2. No app, registrar o placement `CRM_DYNAMIC_1060_DETAIL_TAB` com o handler
-   `https://<plataforma>/placement/installation` e o título `Instalação CRMThink`.
-3. Abrir um item do SPA 1060 e conferir a aba, e o formato real de `PLACEMENT_OPTIONS` (o parser aceita
-   `ID`, `ENTITY_ID` e `entityId`).
+1. Criar o app local no portal `crmthink.bitrix24.com.br` (escopos `crm` e `placement`; caminho do
+   manipulador e de instalação `https://<plataforma>/placement/installation`) e cadastrá-lo no
+   registro de apps da plataforma. Definir `PLACEMENT_APP_CODE`.
+2. Como administrador do portal, clicar em **Abrir aplicativo** (ou no item de menu do app). Sem
+   item da SPA no `PLACEMENT_OPTIONS`, a página entra em modo de configuração: valida o token como
+   sempre, chama `placement.get`/`placement.bind` com ele (troca um handler antigo do mesmo
+   placement, não duplica) e mostra o resultado. Fica na auditoria como `placement.setup`.
+3. Abrir um item do SPA 1060: a aba **Instalação CRMThink** aparece.
+
+Se o Bitrix recusar (ex.: falta o escopo `placement`), a página mostra o código do erro.
+Confirmar também o formato real de `PLACEMENT_OPTIONS` (o parser aceita `ID`, `ENTITY_ID` e
+`entityId`).

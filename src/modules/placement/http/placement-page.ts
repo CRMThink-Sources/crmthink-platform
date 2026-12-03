@@ -37,7 +37,7 @@ export function renderPlacementPage(input: {
 export function renderPlacementMessage(
   title: string,
   text: string,
-  tone: 'warn' | 'bad' = 'warn',
+  tone: 'warn' | 'bad' | 'ok' = 'warn',
 ): string {
   return `${head(title)}
 <body>

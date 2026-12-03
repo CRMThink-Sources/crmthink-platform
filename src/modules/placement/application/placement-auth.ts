@@ -9,6 +9,7 @@ import type {
   InstallationView,
 } from '@/modules/installations/ports'
 import type { PlacementSessions } from './placement-session'
+import type { PlacementBinder, PlacementBindResult } from './placement-binder'
 
 export type PlacementConfig = {
   /** Portal fixo; o token só vale nele e o `DOMAIN` do POST é ignorado. */
@@ -63,6 +64,12 @@ export type PlacementOpened =
       installation: InstallationView
     }
   | { status: 'installation_not_found' }
+  /** App aberto pelo menu (sem item da SPA): registra a aba e informa o resultado. */
+  | {
+      status: 'setup'
+      user: { id: string; name: string }
+      bind: PlacementBindResult
+    }
 
 /**
  * Entrada do placement: nada que venha do navegador vale como identidade. O token é
@@ -77,6 +84,7 @@ export class PlacementAuth {
     private readonly installations: InstallationDirectory,
     private readonly sessions: PlacementSessions,
     private readonly audit: AdminAudit,
+    private readonly binder: PlacementBinder,
   ) {}
 
   get enabled(): boolean {
@@ -126,10 +134,24 @@ export class PlacementAuth {
     }
 
     const spaItemId = spaItemIdOf(input.PLACEMENT_OPTIONS)
-    const installation =
-      spaItemId === null
-        ? null
-        : await this.installations.findBySpaItemId(spaItemId)
+    if (spaItemId === null) {
+      const bind = await this.binder.ensure(input.AUTH_ID)
+      await this.audit.record({
+        ...meta,
+        actor: `bitrix:${user.userId}`,
+        actorRole: 'operator',
+        action: 'placement.setup',
+        statusCode: bind.status === 'failed' ? 502 : 200,
+        errorCode: bind.status === 'failed' ? bind.code : null,
+        summary: { via: 'placement', userName: user.name, result: bind.status },
+      })
+      return {
+        status: 'setup',
+        user: { id: user.userId, name: user.name },
+        bind,
+      }
+    }
+    const installation = await this.installations.findBySpaItemId(spaItemId)
     if (!installation) return { status: 'installation_not_found' }
 
     const { token, expiresAt } = await this.sessions.sign({

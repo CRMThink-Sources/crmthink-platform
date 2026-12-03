@@ -174,6 +174,8 @@ export class FakeBitrixPortal {
   calls: Array<{ domain: string; method: string; params: BitrixParams }> = []
   unavailable = false
   failMethod: string | null = null
+  /** Abas registradas por `placement.bind`. */
+  placements: Array<{ placement: string; handler: string; title: string }> = []
 
   factory = (domain: string, accessToken: string): BitrixCaller => ({
     call: async <T>(method: string, params: BitrixParams = {}): Promise<T> => {
@@ -204,6 +206,21 @@ export class FakeBitrixPortal {
           return this.admins.has(accessToken) as T
         case 'event.bind':
           return true as T
+        case 'placement.get':
+          return this.placements.map(p => ({ ...p })) as T
+        case 'placement.bind':
+          this.placements.push({
+            placement: String(params.PLACEMENT),
+            handler: String(params.HANDLER),
+            title: String(params.TITLE ?? ''),
+          })
+          return { count: this.placements.length } as T
+        case 'placement.unbind':
+          this.placements = this.placements.filter(
+            p =>
+              p.placement !== params.PLACEMENT || p.handler !== params.HANDLER,
+          )
+          return { count: 1 } as T
         default:
           return {} as T
       }

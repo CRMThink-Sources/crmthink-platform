@@ -170,7 +170,13 @@ export function placementRoutes(deps: PlacementRoutesDeps): Router {
     '/placement/installation',
     express.urlencoded({ extended: false, limit: '32kb' }),
     asyncHandler(async (req, res) => {
-      const parsed = placementOpenSchema.safeParse(req.body)
+      // O Bitrix manda o DOMAIN na query do manipulador; o corpo vale se trouxer um.
+      const parsed = placementOpenSchema.safeParse({
+        ...(typeof req.query.DOMAIN === 'string'
+          ? { DOMAIN: req.query.DOMAIN }
+          : {}),
+        ...req.body,
+      })
       if (!parsed.success) {
         res
           .status(400)
@@ -194,6 +200,25 @@ export function placementRoutes(deps: PlacementRoutesDeps): Router {
               renderPlacementMessage(
                 'Instalação não encontrada',
                 'Este item da SPA 1060 não está vinculado a uma instalação.',
+              ),
+            )
+          return
+        }
+        if (opened.status === 'setup') {
+          const { bind } = opened
+          const text =
+            bind.status === 'failed'
+              ? `O Bitrix recusou o registro da aba (${bind.code}). Confira se o app tem o escopo "placement" e reabra.`
+              : bind.status === 'already_bound'
+                ? 'A aba "Instalação CRMThink" já está registrada. Abra um item da SPA 1060 para usá-la.'
+                : 'Aba "Instalação CRMThink" registrada. Abra um item da SPA 1060 para usá-la.'
+          res
+            .type('html')
+            .send(
+              renderPlacementMessage(
+                'Configuração da aba',
+                text,
+                bind.status === 'failed' ? 'bad' : 'ok',
               ),
             )
           return
