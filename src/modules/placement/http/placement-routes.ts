@@ -170,7 +170,13 @@ export function placementRoutes(deps: PlacementRoutesDeps): Router {
     '/placement/installation',
     express.urlencoded({ extended: false, limit: '32kb' }),
     asyncHandler(async (req, res) => {
-      const parsed = placementOpenSchema.safeParse(req.body)
+      // O Bitrix manda o DOMAIN na query do manipulador; o corpo vale se trouxer um.
+      const parsed = placementOpenSchema.safeParse({
+        ...(typeof req.query.DOMAIN === 'string'
+          ? { DOMAIN: req.query.DOMAIN }
+          : {}),
+        ...req.body,
+      })
       if (!parsed.success) {
         res
           .status(400)

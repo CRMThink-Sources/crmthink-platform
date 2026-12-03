@@ -135,6 +135,20 @@ describe('placement: página', () => {
     expect(res.status).toBe(400)
   })
 
+  it('DOMAIN só na query (como o Bitrix manda) abre a aba; query de outro portal é recusada', async () => {
+    const { DOMAIN: _domain, ...body } = placementPost('tok-admin', ctx.spaItemId)
+    const ok = await http(ctx.h)
+      .post(`/placement/installation?DOMAIN=${PORTAL}&PROTOCOL=1`)
+      .type('form')
+      .send(body)
+    expect(ok.status).toBe(200)
+    const other = await http(ctx.h)
+      .post('/placement/installation?DOMAIN=outro.bitrix24.com')
+      .type('form')
+      .send(body)
+    expect(other.status).toBe(403)
+  })
+
   it('aba desligada: 404 sem consultar o Bitrix', async () => {
     const off = await setup({ PLACEMENT_APP_CODE: '' })
     const before = off.h.portal.calls.length
