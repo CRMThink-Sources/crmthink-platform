@@ -119,7 +119,7 @@ describe('placement: entrada do POST do Bitrix', () => {
     expect(opened).toEqual({ status: 'installation_not_found' })
   })
 
-  it('PLACEMENT_OPTIONS ausente ou inválido não acha instalação', async () => {
+  it('PLACEMENT_OPTIONS ausente ou sem id (app aberto pelo menu) entra no modo de configuração', async () => {
     bitrixUser(ctx.h, 'tok-admin')
     for (const options of [undefined, 'não é json', '{"ID":"abc"}', '[]']) {
       const opened = await ctx.h.container.placementAuth.open({
@@ -127,8 +127,57 @@ describe('placement: entrada do POST do Bitrix', () => {
         DOMAIN: PORTAL,
         PLACEMENT_OPTIONS: options,
       })
-      expect(opened.status).toBe('installation_not_found')
+      expect(opened.status).toBe('setup')
     }
+  })
+
+  it('modo de configuração registra a aba uma vez, sem duplicar, e audita', async () => {
+    bitrixUser(ctx.h, 'tok-admin')
+    const open = () =>
+      ctx.h.container.placementAuth.open({
+        AUTH_ID: 'tok-admin',
+        DOMAIN: PORTAL,
+      })
+    expect(await open()).toMatchObject({
+      status: 'setup',
+      bind: { status: 'bound', replaced: 0 },
+    })
+    expect(await open()).toMatchObject({
+      status: 'setup',
+      bind: { status: 'already_bound' },
+    })
+    const binds = ctx.h.portal.calls.filter(c => c.method === 'placement.bind')
+    expect(binds).toHaveLength(1)
+    expect(binds[0]?.params).toMatchObject({
+      PLACEMENT: 'CRM_DYNAMIC_1060_DETAIL_TAB',
+      HANDLER: expect.stringMatching(/\/placement\/installation$/),
+    })
+  })
+
+  it('modo de configuração troca o handler antigo e informa recusa do Bitrix', async () => {
+    bitrixUser(ctx.h, 'tok-admin')
+    ctx.h.portal.placements.push({
+      placement: 'CRM_DYNAMIC_1060_DETAIL_TAB',
+      handler: 'https://antigo.test/x',
+      title: 'x',
+    })
+    const input = { AUTH_ID: 'tok-admin', DOMAIN: PORTAL }
+    expect(await ctx.h.container.placementAuth.open(input)).toMatchObject({
+      bind: { status: 'bound', replaced: 1 },
+    })
+    ctx.h.portal.placements.length = 0
+    ctx.h.portal.failMethod = 'placement.bind'
+    expect(await ctx.h.container.placementAuth.open(input)).toMatchObject({
+      bind: { status: 'failed', code: 'ERROR_CORE' },
+    })
+  })
+
+  it('modo de configuração exige administrador (não registra nada para usuário comum)', async () => {
+    bitrixUser(ctx.h, 'tok-user', { admin: false })
+    await expect(
+      ctx.h.container.placementAuth.open({ AUTH_ID: 'tok-user', DOMAIN: PORTAL }),
+    ).rejects.toMatchObject({ code: 'PLACEMENT_FORBIDDEN' })
+    expect(ctx.h.portal.placements).toHaveLength(0)
   })
 
   it('aceita ENTITY_ID no PLACEMENT_OPTIONS', async () => {
