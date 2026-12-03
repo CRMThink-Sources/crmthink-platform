@@ -87,6 +87,10 @@ function friendly(error: HttpError): string {
       return 'O Bitrix24 não respondeu. Reabra a aba em instantes.'
     case 'PLACEMENT_DISABLED':
       return 'Esta aba não está ativada nesta plataforma.'
+    case 'BITRIX_TOKEN_REJECTED':
+      // A mensagem traz o código do Bitrix (ex.: insufficient_scope = falta o escopo
+      // `user_basic` no app local; depois de incluir, reinstale o app).
+      return `${error.message}. Se for insufficient_scope, inclua o escopo user_basic no app local e reinstale-o.`
     case 'APP_INACTIVE':
       return 'O aplicativo não está cadastrado ou ativo na plataforma (confira PLACEMENT_APP_CODE e o cadastro do app).'
     case 'TOKEN_APP_MISMATCH':
