@@ -261,6 +261,8 @@ export class FakeGateway implements PaymentGateway {
     priceId: string
     quantity: number
     metadata: GatewayMetadata
+    customerEmail?: string
+    customerId?: string
   }> = []
   quantities: Array<{ id: string; priceId: string; quantity: number }> = []
   upgrades: Array<{ id: string; priceId: string; planChange: string }> = []
@@ -306,6 +308,8 @@ export class FakeGateway implements PaymentGateway {
     priceId: string
     quantity: number
     metadata: GatewayMetadata
+    customerEmail?: string
+    customerId?: string
   }) {
     this.checkouts.push({ mode: 'payment', ...input })
     return {

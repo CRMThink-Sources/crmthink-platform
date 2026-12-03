@@ -135,11 +135,16 @@ export interface PaymentGateway {
     customerEmail?: string
   }): Promise<{ clientSecret: string; sessionId: string }>
 
+  /**
+   * `customerId` (cliente já existente no gateway) tem precedência sobre `customerEmail`:
+   * com ele a compra cai no mesmo cliente da assinatura, em vez de criar um novo.
+   */
   createPaymentCheckout(input: {
     priceId: string
     quantity: number
     metadata: GatewayMetadata
     customerEmail?: string
+    customerId?: string
   }): Promise<{ clientSecret: string; sessionId: string }>
 
   createBillingPortalSession(

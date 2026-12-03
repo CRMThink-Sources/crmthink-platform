@@ -86,12 +86,23 @@ export class CheckoutService {
           'Compra avulsa exige assinatura ativa ou em trial',
         )
       }
-      const session = await this.gateway.createPaymentCheckout({
-        priceId: plan.gatewayPriceId,
-        quantity,
-        metadata,
-        customerEmail: installation.contact?.email,
-      })
+      // Reaproveita o cliente da assinatura: só o e-mail faria o Stripe criar outro
+      // cliente a cada compra. Trial/assinatura manual não têm cliente no Stripe.
+      // Falha na leitura propaga (GATEWAY_ERROR) em vez de duplicar o cliente.
+      const customerId = current.gatewaySubscriptionId
+        ? (await this.gateway.readSubscription(current.gatewaySubscriptionId))
+            .customerId
+        : undefined
+      const session = await this.gateway.createPaymentCheckout(
+        customerId
+          ? { priceId: plan.gatewayPriceId, quantity, metadata, customerId }
+          : {
+              priceId: plan.gatewayPriceId,
+              quantity,
+              metadata,
+              customerEmail: installation.contact?.email,
+            },
+      )
       const purchaseId = await this.purchases.registerPending({
         appCode: app.appCode,
         installationId: installation.installationId,
