@@ -57,6 +57,7 @@ export class CacheInvalidatingPaymentGateway implements PaymentGateway {
     quantity: number
     metadata: GatewayMetadata
     customerEmail?: string
+    customerId?: string
   }): Promise<{ clientSecret: string; sessionId: string }> {
     return this.inner.createPaymentCheckout(input)
   }
