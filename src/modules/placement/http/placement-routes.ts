@@ -204,6 +204,25 @@ export function placementRoutes(deps: PlacementRoutesDeps): Router {
             )
           return
         }
+        if (opened.status === 'setup') {
+          const { bind } = opened
+          const text =
+            bind.status === 'failed'
+              ? `O Bitrix recusou o registro da aba (${bind.code}). Confira se o app tem o escopo "placement" e reabra.`
+              : bind.status === 'already_bound'
+                ? 'A aba "Instalação CRMThink" já está registrada. Abra um item da SPA 1060 para usá-la.'
+                : 'Aba "Instalação CRMThink" registrada. Abra um item da SPA 1060 para usá-la.'
+          res
+            .type('html')
+            .send(
+              renderPlacementMessage(
+                'Configuração da aba',
+                text,
+                bind.status === 'failed' ? 'bad' : 'ok',
+              ),
+            )
+          return
+        }
         res.type('html').send(
           renderPlacementPage({
             installationId: opened.installation.installationId,

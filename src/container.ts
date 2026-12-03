@@ -83,6 +83,7 @@ import { InstallationReads } from '@/modules/backoffice/application/installation
 import { UnifiedBillingView } from '@/modules/billing/application/unified-billing'
 import { UnifiedCustomerService } from '@/modules/billing/application/unified-customer'
 import { PlacementBilling } from '@/modules/placement/application/placement-billing'
+import { PlacementBinder } from '@/modules/placement/application/placement-binder'
 import { PlacementAuth } from '@/modules/placement/application/placement-auth'
 import { PlacementSessions } from '@/modules/placement/application/placement-session'
 import { OverviewQuery } from '@/modules/backoffice/application/overview'
@@ -397,6 +398,12 @@ export function buildContainer(deps: ContainerDeps) {
     installationDirectory,
     placementSessions,
     audit,
+    new PlacementBinder(
+      env.placement.portalDomain,
+      spaConfig.entityTypes.installation,
+      env.publicBaseUrl,
+      clientFor,
+    ),
   )
 
   const install = new InstallService({

@@ -149,6 +149,16 @@ describe('placement: página', () => {
     expect(other.status).toBe(403)
   })
 
+  it('app aberto pelo menu (DOMAIN na query, sem item): registra a aba e mostra o resultado', async () => {
+    const res = await http(ctx.h)
+      .post(`/placement/installation?DOMAIN=${PORTAL}&PROTOCOL=1`)
+      .type('form')
+      .send({ AUTH_ID: 'tok-admin', PLACEMENT: 'DEFAULT', PLACEMENT_OPTIONS: '[]' })
+    expect(res.status).toBe(200)
+    expect(res.text).toContain('registrada')
+    expect(res.text).not.toContain('tok-admin')
+  })
+
   it('aba desligada: 404 sem consultar o Bitrix', async () => {
     const off = await setup({ PLACEMENT_APP_CODE: '' })
     const before = off.h.portal.calls.length

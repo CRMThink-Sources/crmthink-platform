@@ -337,9 +337,9 @@ o motivo** (`X-Admin-Reason`).
 
 ## Aba da instalação no Bitrix (placement)
 
-Aba no card dos itens do SPA 1060, criada à mão no portal CRMThink. Passo a passo em
-[`docs/technical/placement.md`](../technical/placement.md): cadastrar o app interno, definir `PLACEMENT_APP_CODE` e
-registrar o handler `https://<plataforma>/placement/installation` no placement `CRM_DYNAMIC_1060_DETAIL_TAB`.
+Aba no card dos itens do SPA 1060. Cadastrar o app local no portal e na plataforma, definir `PLACEMENT_APP_CODE` e,
+como administrador, **abrir o app pelo menu**: isso registra o placement. Detalhes em
+[`docs/technical/placement.md`](../technical/placement.md).
 
 ## Operadores do backoffice
 
