@@ -6,6 +6,7 @@ import {
 } from '@/modules/events/domain/event'
 import { SESSION_COOKIE } from '@/modules/backoffice/http/cookies'
 import { reasonOf, roleOf } from '@/modules/backoffice/http/policy'
+import { placementReasonOf } from '@/modules/placement/http/placement-policy'
 import { ERROR_CATALOG, type ErrorCode } from '../errors'
 import {
   EVENT_DATA,
@@ -96,6 +97,12 @@ const SECURITY_SCHEMES: Json = {
     description:
       'Credencial de script (`ADMIN_API_TOKENS`), vale como papel `operator` e aparece na auditoria como `token:<prefixo>`. Nunca a chave de um app.',
   },
+  placementSession: {
+    type: 'http',
+    scheme: 'bearer',
+    description:
+      'Sessão curta da aba da SPA 1060 (`Authorization: Bearer <token>`), emitida ao abrir a aba dentro do portal CRMThink e presa a uma instalação. Aparece na auditoria como `bitrix:<id do usuário>`. Não vale em `/admin/*`.',
+  },
   stripeSignature: {
     type: 'apiKey',
     in: 'header',
@@ -174,6 +181,17 @@ function eventSchemas(): Named[] {
   }))
 }
 
+/** Motivo (`X-Admin-Reason`) da operação: política do operador ou do placement. */
+function reasonFor(
+  operation: Operation,
+): 'always' | 'conditional' | 'optional' | null {
+  if (operation.security === 'admin')
+    return reasonOf(operation.method, operation.path)
+  if (operation.security === 'placementSession')
+    return placementReasonOf(operation.method, operation.path)
+  return null
+}
+
 function errorCodesOf(
   operation: Operation,
 ): Array<{ code: ErrorCode; status: number }> {
@@ -192,6 +210,14 @@ function errorCodesOf(
     if (reason) codes.push('REASON_INVALID')
     if (reason === 'always' || reason === 'conditional')
       codes.push('REASON_REQUIRED')
+  }
+  if (operation.security === 'placementSession') {
+    codes.push('UNAUTHORIZED')
+    if (operation.path.includes('{id}'))
+      codes.push('PLACEMENT_SESSION_MISMATCH')
+    const reason = reasonFor(operation)
+    if (reason) codes.push('REASON_INVALID')
+    if (reason === 'always') codes.push('REASON_REQUIRED')
   }
   if (
     (operation.body && operation.body.contentType === undefined) ||
@@ -283,10 +309,7 @@ function descriptionOf(operation: Operation): string | undefined {
     operation.security === 'admin'
       ? roleOf(operation.method, operation.path)
       : null
-  const reason =
-    operation.security === 'admin'
-      ? reasonOf(operation.method, operation.path)
-      : null
+  const reason = reasonFor(operation)
   const parts = [
     operation.description,
     role ? `**Papel mínimo:** ${ROLE_TEXT[role]}.` : undefined,
@@ -316,10 +339,7 @@ function parametersOf(operation: Operation): Json[] {
           : { type: 'string' },
     })
   }
-  const reason =
-    operation.security === 'admin'
-      ? reasonOf(operation.method, operation.path)
-      : null
+  const reason = reasonFor(operation)
   if (reason) {
     params.push({
       name: 'X-Admin-Reason',
@@ -585,7 +605,9 @@ export function buildOpenApi(options: {
         Object.entries(SECURITY_SCHEMES).filter(
           ([name]) =>
             options.audience === 'admin' ||
-            (name !== 'adminToken' && name !== 'adminSession'),
+            (name !== 'adminToken' &&
+              name !== 'adminSession' &&
+              name !== 'placementSession'),
         ),
       ),
       schemas: prune(

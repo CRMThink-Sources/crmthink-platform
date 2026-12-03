@@ -13,6 +13,8 @@ import type { Clock } from '@/shared/clock'
 import type { LockStore } from '@/shared/infra/redis'
 import type {
   ChargeOrigin,
+  GatewayCustomer,
+  GatewayCustomerBilling,
   GatewayEvent,
   GatewayMetadata,
   GatewaySubscriptionState,
@@ -363,6 +365,56 @@ export class FakeGateway implements PaymentGateway {
 
   async priceKind(): Promise<'recurring' | 'one_time'> {
     return 'recurring'
+  }
+
+  /** Clientes por id; um id ausente aqui é "não existe/apagado". */
+  customers = new Map<string, GatewayCustomer>()
+  customerBilling = new Map<string, GatewayCustomerBilling>()
+  /** Chamadas de leitura de cliente, para provar que a visão é só leitura/cacheável. */
+  customerReads = 0
+  /** Quando preenchido, as leituras de cliente falham (Stripe fora do ar). */
+  customerError: Error | null = null
+
+  addCustomer(
+    id: string,
+    extra: Partial<Omit<GatewayCustomer, 'id'>> = {},
+  ): GatewayCustomer {
+    const customer: GatewayCustomer = {
+      id,
+      email: `${id}@cliente.test`,
+      name: null,
+      duplicateOf: null,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      ...extra,
+    }
+    this.customers.set(id, customer)
+    return customer
+  }
+
+  async getCustomer(id: string): Promise<GatewayCustomer | null> {
+    this.customerReads++
+    if (this.customerError) throw this.customerError
+    return structuredClone(this.customers.get(id) ?? null)
+  }
+
+  async findCustomersDuplicateOf(id: string): Promise<GatewayCustomer[]> {
+    this.customerReads++
+    if (this.customerError) throw this.customerError
+    return structuredClone(
+      [...this.customers.values()].filter(c => c.duplicateOf === id),
+    )
+  }
+
+  async listCustomerBilling(id: string): Promise<GatewayCustomerBilling> {
+    this.customerReads++
+    if (this.customerError) throw this.customerError
+    return structuredClone(
+      this.customerBilling.get(id) ?? {
+        subscriptions: [],
+        invoices: [],
+        charges: [],
+      },
+    )
   }
 }
 

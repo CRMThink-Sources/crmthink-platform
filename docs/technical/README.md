@@ -28,6 +28,7 @@ Para quem **mantém e opera** a plataforma. Times de app começam por
 | 9 | [observability.md](observability.md) | Logs, métricas, health checks e alertas |
 | 10 | [configuration.md](configuration.md) | Todas as variáveis de ambiente |
 | 11 | [error-codes.md](error-codes.md) | Catálogo de códigos de erro (gerado) |
+| 12 | [placement.md](placement.md) | Aba da instalação no SPA 1060: acesso, cliente unificado, ações, `placement.bind` |
 
 Procedimentos de operação (provisionamento, TLS, incidentes) estão em
 [`docs/operations/runbook.md`](../operations/runbook.md).
@@ -43,6 +44,7 @@ Procedimentos de operação (provisionamento, TLS, incidentes) estão em
 | Rota nova com chave de app | Além do contrato, entrada em `OPERATIONS` e método em `sdk/typescript/src/client.ts` |
 | Qualquer mudança em `docs/api/openapi.json` | `yarn sdk:types` no mesmo PR (o teste de deriva do SDK falha sem isso) |
 | Variável de ambiente nova | Tabela em [configuration.md](configuration.md) |
+| Ação nova na aba do Bitrix (`/placement/api`) | Política em `placement/http/placement-policy.ts` (o teste acusa a falta) + [placement.md](placement.md) |
 | Fluxo ou decisão de arquitetura | Documento correspondente desta pasta |
 
 Os testes em `src/docs/openapi/*.test.ts` fazem a conferência; além deles, toda chamada

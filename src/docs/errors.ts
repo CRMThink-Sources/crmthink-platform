@@ -593,6 +593,36 @@ export const ERROR_CATALOG = {
     action: 'Pedir a outro `operator`.',
     origin: 'backoffice/application/operators.ts',
   },
+
+  // Aba da SPA 1060 (placement)
+  PLACEMENT_DISABLED: {
+    status: 404,
+    meaning:
+      'A aba da SPA 1060 está desligada nesta plataforma (`PLACEMENT_APP_CODE` vazio).',
+    action:
+      'Configurar `PLACEMENT_APP_CODE` e registrar o placement no portal.',
+    origin: 'placement/application/placement-auth.ts',
+  },
+  PLACEMENT_DOMAIN_NOT_ALLOWED: {
+    status: 403,
+    meaning:
+      'O POST do placement veio de um portal diferente de `PLACEMENT_PORTAL_DOMAIN`.',
+    action: 'Abrir a aba pelo portal CRMThink.',
+    origin: 'placement/application/placement-auth.ts',
+  },
+  PLACEMENT_FORBIDDEN: {
+    status: 403,
+    meaning:
+      'O usuário do Bitrix não é administrador do portal ou não está em `PLACEMENT_ALLOWED_USER_IDS`.',
+    action: 'Pedir acesso a um administrador da plataforma.',
+    origin: 'placement/application/placement-auth.ts',
+  },
+  PLACEMENT_SESSION_MISMATCH: {
+    status: 403,
+    meaning: 'A sessão da página foi emitida para outra instalação.',
+    action: 'Reabrir a aba da instalação desejada.',
+    origin: 'placement/http/placement-routes.ts',
+  },
 } as const satisfies Record<string, ErrorInfo>
 
 export type ErrorCode = keyof typeof ERROR_CATALOG

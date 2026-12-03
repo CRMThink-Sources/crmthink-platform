@@ -51,6 +51,10 @@ Booleanos aceitam `true`/`false`; inteiros, dígitos. Vazio conta como ausente (
 | `ADMIN_TRUSTED_DEVICE_DAYS` | não | `30` | Dias em que "lembrar este navegador" dispensa o código do autenticador no login (a senha continua obrigatória). `0` desliga o recurso |
 | `ADMIN_COOKIE_INSECURE` | não | `false` | `true` tira o `Secure` do cookie de sessão (dev sem TLS). Recusado no boot fora de `NODE_ENV=development` |
 | `ADMIN_AUDIT_RETENTION_DAYS` | não | `365` | Registros de auditoria mais antigos que isto são apagados pela rotina diária. Mínimo `365` |
+| `PLACEMENT_PORTAL_DOMAIN` | não | `crmthink.bitrix24.com.br` | Portal onde a aba do SPA 1060 abre. O token do placement é validado **neste** domínio; o `DOMAIN` do POST é ignorado e, se diferente, o POST é recusado (403) |
+| `PLACEMENT_APP_CODE` | não | — | `appCode` do app Bitrix interno dono do placement (cadastrado no registry). Vazio desliga a aba (as rotas `/placement/*` respondem 404) |
+| `PLACEMENT_ALLOWED_USER_IDS` | não | — | Ids de usuário do Bitrix liberados, separados por vírgula. Vazio: qualquer administrador do portal |
+| `PLACEMENT_SESSION_TTL_MINUTES` | não | `10` | Validade da sessão curta da página (1 a 60). Depois, reabrir a aba |
 | `CREDENTIAL_ROTATION_GRACE_HOURS` | não | `24` | Validade da chave de API e do segredo de webhook anteriores após a rotação |
 | `BITRIX_TLS_REJECT_UNAUTHORIZED` | não | `true` | `false` desliga a verificação TLS (só desenvolvimento; recusado com `NODE_ENV=production`) |
 

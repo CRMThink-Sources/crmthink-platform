@@ -80,6 +80,11 @@ import { OperatorService } from '@/modules/backoffice/application/operators'
 import { AdminSessions } from '@/modules/backoffice/application/sessions'
 import { totpIssuer } from '@/modules/backoffice/domain/operator'
 import { InstallationReads } from '@/modules/backoffice/application/installation-reads'
+import { UnifiedBillingView } from '@/modules/billing/application/unified-billing'
+import { UnifiedCustomerService } from '@/modules/billing/application/unified-customer'
+import { PlacementBilling } from '@/modules/placement/application/placement-billing'
+import { PlacementAuth } from '@/modules/placement/application/placement-auth'
+import { PlacementSessions } from '@/modules/placement/application/placement-session'
 import { OverviewQuery } from '@/modules/backoffice/application/overview'
 
 /**
@@ -366,6 +371,34 @@ export function buildContainer(deps: ContainerDeps) {
   )
   const overview = new OverviewQuery(db, cache, clock)
 
+  const unifiedCustomers = new UnifiedCustomerService(gateway, cache, clock)
+  const unifiedBilling = new UnifiedBillingView(
+    subscriptionRepo,
+    gateway,
+    unifiedCustomers,
+  )
+  const placementSessions = new PlacementSessions(
+    env.tokenEncryptionKey,
+    env.jwt.issuer,
+    env.placement.sessionTtlMs,
+    clock,
+  )
+  const placementBilling = new PlacementBilling(
+    installationDirectory,
+    unifiedBilling,
+    env.stripe.environment === 'production'
+      ? 'https://dashboard.stripe.com'
+      : 'https://dashboard.stripe.com/test',
+  )
+  const placementAuth = new PlacementAuth(
+    env.placement,
+    registry,
+    verifier,
+    installationDirectory,
+    placementSessions,
+    audit,
+  )
+
   const install = new InstallService({
     db,
     registry,
@@ -425,6 +458,11 @@ export function buildContainer(deps: ContainerDeps) {
     login,
     installationReads,
     overview,
+    unifiedCustomers,
+    unifiedBilling,
+    placementSessions,
+    placementAuth,
+    placementBilling,
   }
 }
 

@@ -16,6 +16,7 @@ import { adminGate } from '@/modules/backoffice/http/gate'
 import { backofficeRoutes } from '@/modules/backoffice/http/routes'
 import { backofficeReadRoutes } from '@/modules/backoffice/http/read-routes'
 import { appAuth } from '@/modules/registry/http/auth'
+import { placementRoutes } from '@/modules/placement/http/placement-routes'
 import {
   appInstallationRoutes,
   publicInstallRoutes,
@@ -112,6 +113,23 @@ export function createApp(
   )
   app.use(publicInstallRoutes(installationDeps))
   app.use(sessionRoutes(installationDeps))
+  // Aba da SPA 1060 (só dentro do portal CRMThink): identidade pelo token do Bitrix,
+  // sessão curta própria; não passa pelo `adminGate`.
+  app.use(
+    placementRoutes({
+      portalDomain: container.env.placement.portalDomain,
+      auth: container.placementAuth,
+      sessions: container.placementSessions,
+      audit: container.audit,
+      reads: container.installationReads,
+      billing: container.placementBilling,
+      trials: container.trials,
+      manualSubscriptions: container.manualSubscriptions,
+      vault: container.vault,
+      delivery: container.delivery,
+      db: container.db,
+    }),
+  )
   // Operador: sessão do backoffice ou token de script, papel por rota e auditoria
   // das mutações (`adminGate`). O parser JSON vem antes para a auditoria ver o corpo.
   const admin = Router()

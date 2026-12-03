@@ -195,6 +195,14 @@ criação ou da redefinição de acesso; a conta nasce **sem** segredo TOTP, e q
 - **Ordem no `adminGate`**: casa a política → agenda a auditoria (mutações) → autentica (Bearer
   inválido não cai para o cookie) → senha provisória → `Origin` → papel.
 
+### Aba do Bitrix (`/placement`)
+
+Acesso separado do backoffice, sem cookie nem login próprio: o `AUTH_ID` do Bitrix é validado
+contra o portal fixo `PLACEMENT_PORTAL_DOMAIN` (o `DOMAIN` do POST nunca é confiado) e vira uma
+sessão curta HS256 no `Authorization`, presa à instalação e ao usuário. CSP restrita e
+`frame-ancestors` só do portal. Ações exigem motivo quando de alto impacto e entram na auditoria
+com ator `bitrix:<id>`. Detalhes em [placement.md](placement.md).
+
 ### Trilha de auditoria
 
 `admin_audit_log` (`backoffice/application/audit.ts`) registra toda mutação em `/admin/*`,

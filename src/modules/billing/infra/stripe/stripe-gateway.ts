@@ -4,6 +4,8 @@ import {
   GatewayNotConfiguredError,
   GatewaySignatureError,
   type ChargeOrigin,
+  type GatewayCustomer,
+  type GatewayCustomerBilling,
   type GatewayEvent,
   type GatewayMetadata,
   type GatewaySubscriptionState,
@@ -498,5 +500,103 @@ export class StripePaymentGateway implements PaymentGateway {
   async priceKind(priceId: string): Promise<'recurring' | 'one_time'> {
     const price = await this.client().prices.retrieve(priceId)
     return price.recurring ? 'recurring' : 'one_time'
+  }
+
+  async getCustomer(customerId: string): Promise<GatewayCustomer | null> {
+    if (!CUSTOMER_ID.test(customerId)) return null
+    try {
+      const customer = await this.client().customers.retrieve(customerId)
+      return customer.deleted ? null : toGatewayCustomer(customer)
+    } catch (error) {
+      if (
+        error instanceof Stripe.errors.StripeInvalidRequestError &&
+        error.code === 'resource_missing'
+      )
+        return null
+      throw error
+    }
+  }
+
+  async findCustomersDuplicateOf(
+    customerId: string,
+  ): Promise<GatewayCustomer[]> {
+    // O id entra na query de busca: só aceita o formato do Stripe (sem aspas).
+    if (!CUSTOMER_ID.test(customerId)) return []
+    const found: GatewayCustomer[] = []
+    for await (const customer of this.client().customers.search({
+      query: `metadata['duplicate_of']:'${customerId}'`,
+      limit: 100,
+    })) {
+      found.push(toGatewayCustomer(customer))
+      if (found.length >= MAX_LISTED) break
+    }
+    return found
+  }
+
+  async listCustomerBilling(
+    customerId: string,
+  ): Promise<GatewayCustomerBilling> {
+    if (!CUSTOMER_ID.test(customerId))
+      return { subscriptions: [], invoices: [], charges: [] }
+    const client = this.client()
+    const [subscriptions, invoices, charges] = await Promise.all([
+      client.subscriptions.list({
+        customer: customerId,
+        status: 'all',
+        limit: 100,
+      }),
+      client.invoices.list({ customer: customerId, limit: 100 }),
+      client.charges.list({ customer: customerId, limit: 100 }),
+    ])
+    return {
+      subscriptions: subscriptions.data.map(subscription => {
+        const end = subscription.items?.data?.[0]?.current_period_end
+        return {
+          id: subscription.id,
+          rawStatus: subscription.status,
+          periodEnd: end ? new Date(end * 1000) : null,
+          cancelAtPeriodEnd: Boolean(
+            subscription.cancel_at_period_end || subscription.cancel_at,
+          ),
+        }
+      }),
+      invoices: invoices.data.map(invoice => ({
+        id: invoice.id ?? '',
+        number: invoice.number ?? null,
+        status: invoice.status ?? null,
+        amountPaid: invoice.amount_paid,
+        currency: invoice.currency,
+        createdAt: new Date(invoice.created * 1000),
+        hostedUrl: invoice.hosted_invoice_url ?? null,
+      })),
+      charges: charges.data.map(charge => ({
+        id: charge.id,
+        amount: charge.amount,
+        amountRefunded: charge.amount_refunded,
+        currency: charge.currency,
+        paid: charge.paid,
+        description: charge.description ?? null,
+        invoiceId: idOf(
+          (charge as unknown as { invoice?: string | { id: string } | null })
+            .invoice,
+        ),
+        createdAt: new Date(charge.created * 1000),
+      })),
+    }
+  }
+}
+
+/** Formato de id de cliente do Stripe; qualquer outra coisa não é consultada. */
+export const CUSTOMER_ID = /^cus_[A-Za-z0-9]+$/
+const MAX_LISTED = 100
+
+function toGatewayCustomer(customer: Stripe.Customer): GatewayCustomer {
+  const duplicateOf = customer.metadata?.duplicate_of?.trim() ?? ''
+  return {
+    id: customer.id,
+    email: customer.email ?? null,
+    name: customer.name ?? null,
+    duplicateOf: CUSTOMER_ID.test(duplicateOf) ? duplicateOf : null,
+    createdAt: new Date(customer.created * 1000),
   }
 }
