@@ -49,6 +49,13 @@ Os dois processos usam o mesmo `bootstrap()` e o mesmo `container`; mudam só o 
 | `api` | `src/api.ts` → `createApp` (`src/app.ts`) | Todas as rotas HTTP. Grava eventos no outbox e enfileira webhooks; não entrega eventos. Revalida a configuração dos SPAs a cada 10 min (resultado em `/health/ready`). |
 | `worker` | `src/worker.ts` | Consome as filas `stripe-events` e `spa-events` e os agendamentos (entrega de eventos, renovação de tokens, trials, avisos, varreduras). Expõe `/metrics` e `/health` na mesma `PORT`. |
 
+### Aba do Bitrix (`src/modules/placement`)
+
+Módulo que serve, na própria `api`, a aba da instalação dentro do SPA 1060 do portal CRMThink
+(`/placement/*`). Reaproveita `installations` (leituras, trial, cofre, eventos) e `billing`
+(assinatura manual e a visão do cliente unificado do Stripe, pela porta `payment-gateway`).
+Ver [placement.md](placement.md).
+
 ### Backoffice (`web/backoffice`)
 
 App React (Vite, Tailwind, shadcn/ui, React Router, TanStack Query) para dev e suporte. Tem

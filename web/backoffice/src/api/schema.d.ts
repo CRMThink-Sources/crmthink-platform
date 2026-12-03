@@ -1180,6 +1180,206 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/placement/api/installations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aba: detalhe da instalação
+         * @description Mesmo conteúdo de `GET /admin/installations/{id}`, com a sessão curta da aba. Só vale para a instalação da sessão.
+         */
+        get: operations["getPlacementInstallation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aba: assinaturas, compras e faturas do cliente unificado
+         * @description Assinaturas do SPA 1142 e, do Stripe, clientes, assinaturas, faturas e cobranças (com reembolsos) de **todos** os clientes ligados por `metadata.duplicate_of`. Só leitura. Se o Stripe falhar, `customers.status` vem `unavailable` e só o portal é devolvido. O conjunto de clientes vem de cache de ~60 s (`customers.readAt`).
+         */
+        get: operations["getPlacementBilling"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/events/{eventId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aba: reenviar um evento da instalação
+         * @description Reabre a janela de reenvio de 24 h de um evento **desta** instalação; evento de outra instalação responde `NOT_FOUND`.
+         */
+        post: operations["placementResendEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aba: criar assinatura manual ou bonificação
+         * @description Mesmas regras de `POST /admin/installations/{id}/subscriptions` (inclusive só em produção). O motivo é obrigatório e fica na auditoria.
+         *
+         *     **Alto impacto:** exige o motivo em `X-Admin-Reason`.
+         */
+        post: operations["placementCreateManualSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aba: linha do tempo da instalação
+         * @description Mesmo conteúdo de `GET /admin/installations/{id}/timeline`.
+         */
+        get: operations["getPlacementTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/token/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aba: forçar a renovação do token do Bitrix
+         * @description Mesmas regras de `POST /admin/installations/{id}/token/refresh`. Nunca devolve o token.
+         */
+        post: operations["placementForceTokenRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/api/installations/{id}/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aba: conceder trial
+         * @description Mesmas regras de `POST /admin/installations/{id}/trial`. Auditado com o usuário do Bitrix.
+         */
+        post: operations["placementStartTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/assets/app.css": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estilo da aba */
+        get: operations["getPlacementCss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/assets/app.js": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Script da aba */
+        get: operations["getPlacementScript"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/placement/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aba da SPA 1060: acesso direto (só orienta)
+         * @description Fora do Bitrix a rota só explica como abrir a aba e nunca mostra dados de instalação.
+         */
+        get: operations["getPlacementHint"];
+        put?: never;
+        /**
+         * Abrir a aba da instalação (POST do Bitrix)
+         * @description Handler do placement `CRM_DYNAMIC_1060_DETAIL_TAB`, chamado pelo Bitrix ao abrir a aba. O `AUTH_ID` é validado no portal configurado (`PLACEMENT_PORTAL_DOMAIN`) com `user.current` e `user.admin`; o `DOMAIN` do corpo só é conferido, nunca usado para validar. Responde HTML: a página, ou uma mensagem em 400 (corpo incompleto), 403 (portal diferente, token recusado ou usuário sem acesso), 404 (aba desligada ou item sem instalação) e 503 (Bitrix indisponível). A página só pode ser embutida pelo portal (`frame-ancestors`).
+         */
+        post: operations["openPlacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing-portal-sessions": {
         parameters: {
             query?: never;
@@ -2779,6 +2979,84 @@ export interface components {
             periodEnd: string;
             /** @description `true` quando o aviso já tinha sido aplicado: nada foi renovado de novo */
             duplicate: boolean;
+        };
+        PlacementBilling: {
+            customers: {
+                /**
+                 * @description `no_customer`: nenhuma assinatura da instalação passou pelo Stripe; `unavailable`: o Stripe falhou ou limitou as chamadas
+                 * @enum {string}
+                 */
+                status: "ok" | "no_customer" | "unavailable";
+                /** @description Quando o Stripe foi consultado (cache de ~60 s) */
+                readAt: string | null;
+                /** @description Raiz da cadeia de `duplicate_of` */
+                originalId: string | null;
+                warnings: ("customer_not_found" | "original_not_found" | "cycle" | "truncated")[];
+                items: {
+                    id: string;
+                    email: string | null;
+                    name: string | null;
+                    /** @description `metadata.duplicate_of` do cliente no Stripe */
+                    duplicateOf: string | null;
+                    /** @description É o cliente ligado à instalação */
+                    isSeed: boolean;
+                    /** Format: uri */
+                    dashboardUrl: string;
+                }[];
+            };
+            /** @description Assinaturas do SPA 1142, da mais nova para a mais antiga */
+            portalSubscriptions: {
+                id: number;
+                status: string;
+                modality: string;
+                planId: number;
+                /** Format: date-time */
+                periodStart: string;
+                /** Format: date-time */
+                periodEnd: string;
+                cancelAtPeriodEnd: boolean;
+                gatewaySubscriptionId: string | null;
+            }[];
+            stripeSubscriptions: {
+                id: string;
+                customerId: string;
+                status: string;
+                periodEnd: string | null;
+                cancelAtPeriodEnd: boolean;
+            }[];
+            invoices: {
+                id: string;
+                customerId: string;
+                number: string | null;
+                status: string | null;
+                amountPaid: number;
+                currency: string;
+                /** Format: date-time */
+                createdAt: string;
+                hostedUrl: string | null;
+            }[];
+            /** @description Compras avulsas e cobranças de fatura; `amountRefunded > 0` indica reembolso */
+            charges: {
+                id: string;
+                customerId: string;
+                amount: number;
+                amountRefunded: number;
+                currency: string;
+                paid: boolean;
+                description: string | null;
+                invoiceId: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        PlacementEventResend: {
+            /** @description Eventos reenfileirados (0 ou 1: o evento da rota) */
+            requeued: number;
+        };
+        PlacementOpenRequest: {
+            AUTH_ID: string;
+            DOMAIN: string;
+            PLACEMENT_OPTIONS?: string;
         };
         PlanList: {
             items: {
@@ -7662,6 +7940,743 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getPlacementInstallation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Instalação */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInstallation"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPlacementBilling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cobrança unificada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementBilling"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    placementResendEvent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional. */
+                "X-Admin-Reason"?: string;
+            };
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+                /** @description Id do evento (UUID) */
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Evento reenfileirado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementEventResend"];
+                };
+            };
+            /**
+             * @description Requisição inválida
+             *     - `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.
+             *     - `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `NOT_FOUND`: Rota ou recurso inexistente.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    placementCreateManualSubscription: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Obrigatório: sem ele a resposta é 400 `REASON_REQUIRED`. */
+                "X-Admin-Reason": string;
+            };
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManualSubscription"];
+            };
+        };
+        responses: {
+            /** @description Assinatura criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualSubscriptionCreated"];
+                };
+            };
+            /**
+             * @description Requisição inválida
+             *     - `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.
+             *     - `REASON_REQUIRED`: Ação de alto impacto (rotação de chave ou segredo, desativação de app, reenvio em lote, chave do JWT, redefinição de acesso, exclusão e desativação de produto ou plano do catálogo) sem o header `X-Admin-Reason`; nada foi executado.
+             *     - `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.
+             *     - `PLAN_TYPE_MISMATCH`: Plano de assinatura com `intent=purchase` ou avulso com `intent=subscribe`.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             *     - `PLAN_NOT_FOUND`: Plano inexistente ou de produto não vinculado ao app.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Conflito
+             *     - `INSTALLATION_NOT_ACTIVE`: Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409).
+             *     - `SUBSCRIPTION_ALREADY_EXISTS`: A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente.
+             *     - `SUBSCRIPTIONS_READ_ONLY`: Assinaturas manuais só são criadas no ambiente de produção; fora dela a rota é somente leitura.
+             *     - `BILLING_BUSY`: Outra operação de cobrança da mesma instalação está em andamento.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não processável
+             *     - `PLAN_INACTIVE`: Plano ou produto inativo.
+             *     - `INVALID_PERIOD`: Período da assinatura inválido: data inexistente, fim igual ou anterior ao início, ou mais de 24 meses.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Falha em serviço externo
+             *     - `SUBSCRIPTION_WRITE_FAILED`: O Bitrix aceitou a criação da assinatura, mas a releitura não confere com o pedido. `details` traz `{ id, created, lost }` com o item criado e os campos que divergem; nenhum evento foi enviado ao app.
+             */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPlacementTimeline: {
+        parameters: {
+            query?: {
+                /** @description Itens por página (1 a 200, padrão 50) */
+                limit?: number;
+                /** @description `nextCursor` da página anterior */
+                cursor?: string;
+                /** @description Tipos separados por vírgula: `install_attempt`, `event`, `purchase`, `admin_action` */
+                kind?: string;
+                /** @description Início (ISO 8601 ou `AAAA-MM-DD`) */
+                from?: string;
+                /** @description Fim (ISO 8601, ou `AAAA-MM-DD` incluindo o dia inteiro) */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Itens */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallationTimeline"];
+                };
+            };
+            /**
+             * @description Requisição inválida
+             *     - `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    placementForceTokenRefresh: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional. */
+                "X-Admin-Reason"?: string;
+            };
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Token renovado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallationTokenRefreshed"];
+                };
+            };
+            /**
+             * @description Requisição inválida
+             *     - `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Conflito
+             *     - `INSTALLATION_NOT_ACTIVE`: Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409).
+             *     - `AUTH_ERROR`: Credencial do Bitrix inválida; é preciso reinstalar o app.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Falha em serviço externo
+             *     - `TOKEN_REFRESH_FAILED`: O OAuth do Bitrix falhou ao renovar o token. Na renovação forçada pelo operador, `details.reason` traz o código devolvido (ex.: `invalid_grant`) e a falha conta nas falhas da credencial.
+             */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Indisponível
+             *     - `BITRIX_UNAVAILABLE`: O portal Bitrix24 não respondeu a tempo.
+             *     - `TOKEN_REFRESH_BUSY`: Outra renovação do mesmo token está em andamento.
+             */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    placementStartTrial: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional. */
+                "X-Admin-Reason"?: string;
+            };
+            path: {
+                /** @description Id da instalação (`installationId`) */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TrialRequest"];
+            };
+        };
+        responses: {
+            /** @description Trial iniciado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialStarted"];
+                };
+            };
+            /**
+             * @description Requisição inválida
+             *     - `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.
+             *     - `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não autenticado
+             *     - `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Proibido
+             *     - `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não encontrado
+             *     - `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.
+             *     - `APP_NOT_FOUND`: appCode não cadastrado ou inativo.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Conflito
+             *     - `TRIAL_ALREADY_USED`: A instalação já usou o trial (na rota de operador, também quando o trial está vigente).
+             *     - `SUBSCRIPTION_ALREADY_EXISTS`: A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente.
+             *     - `BILLING_BUSY`: Outra operação de cobrança da mesma instalação está em andamento.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /**
+             * @description Não processável
+             *     - `TRIAL_NOT_CONFIGURED`: O app não tem trial configurado.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPlacementCss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSS */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/css": unknown;
+                };
+            };
+        };
+    };
+    getPlacementScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JavaScript */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/javascript": unknown;
+                };
+            };
+        };
+    };
+    getPlacementHint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página HTML */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+        };
+    };
+    openPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["PlacementOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description Página da instalação */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Corpo incompleto (HTML) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Acesso negado (HTML) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Aba desligada ou item sem instalação (HTML) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Bitrix indisponível (HTML) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
             };
         };
     };
