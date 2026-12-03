@@ -298,9 +298,22 @@ export class StripePaymentGateway implements PaymentGateway {
       quantity: number
       metadata: GatewayMetadata
       customerEmail?: string
+      customerId?: string
     },
   ): Promise<{ clientSecret: string; sessionId: string }> {
     const metadata = toMetadataParam(input.metadata)
+    // `customer` e `customer_email`/`customer_creation` são excludentes no Stripe:
+    // com cliente existente, a sessão usa ele; sem, o Stripe cria um pelo e-mail.
+    const customer = input.customerId
+      ? { customer: input.customerId }
+      : {
+          ...(input.customerEmail
+            ? { customer_email: input.customerEmail }
+            : {}),
+          ...(mode === 'payment'
+            ? { customer_creation: 'always' as const }
+            : {}),
+        }
     const session = await this.client().checkout.sessions.create({
       mode,
       // Embutido: o app vive no iframe do Bitrix, onde a página hospedada não monta.
@@ -311,13 +324,10 @@ export class StripePaymentGateway implements PaymentGateway {
       allow_promotion_codes: true,
       line_items: [{ price: input.priceId, quantity: input.quantity }],
       metadata,
-      ...(input.customerEmail ? { customer_email: input.customerEmail } : {}),
+      ...customer,
       ...(mode === 'subscription'
         ? { subscription_data: { metadata } }
-        : {
-            payment_intent_data: { metadata },
-            customer_creation: 'always' as const,
-          }),
+        : { payment_intent_data: { metadata } }),
     })
     if (!session.client_secret)
       throw new Error('Stripe não devolveu o client_secret da sessão embutida')
@@ -338,6 +348,7 @@ export class StripePaymentGateway implements PaymentGateway {
     quantity: number
     metadata: GatewayMetadata
     customerEmail?: string
+    customerId?: string
   }): Promise<{ clientSecret: string; sessionId: string }> {
     return this.createCheckout('payment', input)
   }

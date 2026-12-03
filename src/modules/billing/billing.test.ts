@@ -841,6 +841,44 @@ describe('compras avulsas e estornos', () => {
     expect(h.db.rows('purchase')[0]!.status).toBe('paid')
   })
 
+  it('compra avulsa com assinatura paga reaproveita o cliente do Stripe (sem e-mail)', async () => {
+    stripeSubscription(h, {
+      id: 'sub_1',
+      installationId,
+      customerId: 'cus_assinatura',
+    })
+    await stripeEvent(h, {
+      type: 'checkout.completed',
+      sessionId: 'cs_sub',
+      mode: 'subscription',
+      paid: true,
+      metadata: {
+        appCode: GPTMAKER,
+        installationId,
+        planId: 501,
+        intent: 'subscribe',
+      },
+      gatewaySubscriptionId: 'sub_1',
+      paymentIntentId: null,
+      amountTotal: 9900,
+    })
+    const res = await buy()
+    expect(res.status).toBe(201)
+    const checkout = h.gateway.checkouts.at(-1)!
+    expect(checkout).toMatchObject({
+      mode: 'payment',
+      customerId: 'cus_assinatura',
+    })
+    expect(checkout).not.toHaveProperty('customerEmail')
+  })
+
+  it('compra avulsa em trial (sem cliente no Stripe) segue só com o e-mail', async () => {
+    const res = await buy()
+    expect(res.status).toBe(201)
+    const checkout = h.gateway.checkouts.at(-1)!
+    expect(checkout).not.toHaveProperty('customerId')
+  })
+
   it('sessão expirada: expired sem evento', async () => {
     const res = await buy()
     await stripeEvent(h, {
