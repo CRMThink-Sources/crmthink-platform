@@ -57,6 +57,11 @@ button.danger { background:#b45309; border-color:#b45309; color:#fff; }
 .title { font-weight:600; }
 .detail { color:var(--muted); font-size:12px; }
 .nowrap { white-space:nowrap; }
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:0 0 12px; }
+.tab { border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; padding:8px 12px; color:var(--muted); font-weight:500; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab .count { margin-left:6px; padding:0 6px; border-radius:999px; background:#f3f4f6; color:#4b5563; font-size:12px; }
+.tab.active .count { background:#dbeafe; color:#1e40af; }
 `
 
 export const PLACEMENT_JS = `
@@ -291,7 +296,7 @@ export const PLACEMENT_JS = `
     ])])
   }
 
-  function renderBilling(b) {
+  function billingAlerts(b) {
     var out = []
     var c = b.customers
     if (c.status === 'unavailable') out.push(banner('warn', 'Os dados do Stripe não puderam ser carregados agora. Mostrando só o que está no portal.'))
@@ -306,6 +311,12 @@ export const PLACEMENT_JS = `
     if (c.status === 'ok' && c.items.length > 1) {
       out.push(banner('warn', 'Cliente duplicado no Stripe: ' + c.items.length + ' registros unificados. Original: ' + c.originalId + '. Leitura de ' + when(c.readAt) + '.'))
     }
+    return out
+  }
+
+  function subscriptionsPanel(b) {
+    var out = []
+    var c = b.customers
     out.push(card('Assinaturas do portal', [table(['Plano', 'Situação', 'Forma', 'Período', 'Cancelamento'], b.portalSubscriptions.map(function (s) {
       return [two(planName(s), 'Assinatura #' + s.id), named(SUB_STATUS, s.status), cell(MODALITY[s.modality] || s.modality), cell(day(s.periodStart) + ' a ' + day(s.periodEnd)), s.cancelAtPeriodEnd ? tag('Cancela no fim do período', 'warn') : cell('-')]
     }))]))
@@ -318,6 +329,15 @@ export const PLACEMENT_JS = `
       out.push(card('Assinaturas no Stripe', [table(['Assinatura', 'Cliente', 'Situação', 'Fim do período', 'Cancelamento'], b.stripeSubscriptions.map(function (s) {
         return [cell(s.id), cell(s.customerId), named(SUB_STATUS, s.status), cell(day(s.periodEnd)), s.cancelAtPeriodEnd ? tag('Cancela no fim do período', 'warn') : cell('-')]
       }))]))
+    }
+    return out
+  }
+
+  function purchasesPanel(b) {
+    var out = []
+    var c = b.customers
+    if (c.status !== 'ok') out.push(banner('warn', 'As compras e faturas vêm do Stripe, que não está disponível para esta instalação agora.'))
+    if (c.status === 'ok') {
       out.push(card('Compras e cobranças', [table(['Data', 'Descrição', 'Valor', 'Reembolsado', 'Cliente'], b.charges.map(function (x) {
         return [cell(when(x.createdAt)), two(x.description || 'Cobrança', x.id), el('span', {}, [money(x.amount, x.currency) + ' ', x.paid ? null : tag('Não paga', 'bad')]), cell(x.amountRefunded ? money(x.amountRefunded, x.currency) : '-'), cell(x.customerId)]
       }))]))
@@ -365,15 +385,43 @@ export const PLACEMENT_JS = `
     }))])
   }
 
+  var current = 'resumo'
+
+  function tabs(defs) {
+    var bar = el('div', { class: 'tabs' }, [])
+    var panels = []
+    function show(key) {
+      current = key
+      defs.forEach(function (d, n) {
+        d.button.className = d.key === key ? 'tab active' : 'tab'
+        panels[n].className = d.key === key ? '' : 'hidden'
+      })
+    }
+    defs.forEach(function (d) {
+      d.button = el('button', { class: 'tab', onclick: function () { show(d.key) } }, [d.label, d.count === undefined ? null : el('span', { class: 'count', text: String(d.count) })])
+      bar.appendChild(d.button)
+      panels.push(el('div', { class: 'hidden' }, d.nodes))
+    })
+    show(defs.some(function (d) { return d.key === current }) ? current : defs[0].key)
+    return [bar].concat(panels)
+  }
+
   function load() {
     Promise.allSettled([api('GET', ''), api('GET', '/billing'), api('GET', '/timeline?limit=20')]).then(function (r) {
       var nodes = [flash]
       var summary = r[0].status === 'fulfilled' ? r[0].value : null
       var billing = r[1].status === 'fulfilled' ? r[1].value : null
-      if (summary) { nodes.push(renderHeader(summary)); nodes.push(renderSummary(summary, billing)) } else nodes.push(banner('bad', explain(r[0].reason)))
-      nodes.push(actionsCard(billing ? billing.availablePlans : [], summary ? summary.trialUsed : false))
-      if (billing) renderBilling(billing).forEach(function (n) { nodes.push(n) }); else nodes.push(banner('bad', explain(r[1].reason)))
-      if (r[2].status === 'fulfilled') nodes.push(renderTimeline(r[2].value)); else nodes.push(banner('bad', explain(r[2].reason)))
+      var timeline = r[2].status === 'fulfilled' ? r[2].value : null
+      if (summary) nodes.push(renderHeader(summary)); else nodes.push(banner('bad', explain(r[0].reason)))
+      if (billing) billingAlerts(billing).forEach(function (n) { nodes.push(n) }); else nodes.push(banner('bad', explain(r[1].reason)))
+      var failed = function (reason) { return [banner('bad', explain(reason))] }
+      nodes = nodes.concat(tabs([
+        { key: 'resumo', label: 'Resumo', nodes: summary ? [renderSummary(summary, billing)] : [] },
+        { key: 'assinaturas', label: 'Assinaturas', count: billing ? billing.portalSubscriptions.length : undefined, nodes: billing ? subscriptionsPanel(billing) : failed(r[1].reason) },
+        { key: 'compras', label: 'Compras e faturas', count: billing ? billing.charges.length + billing.invoices.length : undefined, nodes: billing ? purchasesPanel(billing) : failed(r[1].reason) },
+        { key: 'eventos', label: 'Eventos', count: timeline ? timeline.items.length : undefined, nodes: timeline ? [renderTimeline(timeline)] : failed(r[2].reason) },
+        { key: 'acoes', label: 'Ações', nodes: [actionsCard(billing ? billing.availablePlans : [], summary ? summary.trialUsed : false)] },
+      ]))
       root.replaceChildren.apply(root, nodes)
     })
   }
