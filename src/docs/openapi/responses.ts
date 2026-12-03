@@ -873,6 +873,11 @@ export const placementBillingSchema = z.strictObject({
         status: z.string(),
         modality: z.string(),
         planId: z.number().int(),
+        planName: z
+          .string()
+          .nullable()
+          .describe('Nome do plano no catálogo; nulo se não existe mais'),
+        productName: z.string().nullable(),
         periodStart: isoDate,
         periodEnd: isoDate,
         cancelAtPeriodEnd: z.boolean(),
@@ -880,6 +885,22 @@ export const placementBillingSchema = z.strictObject({
       }),
     )
     .describe('Assinaturas do SPA 1142, da mais nova para a mais antiga'),
+  availablePlans: z
+    .array(
+      z.strictObject({
+        id: z.number().int(),
+        productId: z.number().int(),
+        productName: z.string(),
+        name: z.string(),
+        amount: z.number().int(),
+        interval: z
+          .enum(['monthly', 'quarterly', 'semiannual', 'yearly'])
+          .nullable(),
+        type: z.enum(['subscription', 'one_time']),
+        trial: z.boolean(),
+      }),
+    )
+    .describe('Planos ativos do app da instalação (para nova assinatura)'),
   stripeSubscriptions: z.array(
     z.strictObject({
       id: z.string(),

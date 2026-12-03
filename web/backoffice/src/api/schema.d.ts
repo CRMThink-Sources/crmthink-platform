@@ -3010,12 +3010,27 @@ export interface components {
                 status: string;
                 modality: string;
                 planId: number;
+                /** @description Nome do plano no catálogo; nulo se não existe mais */
+                planName: string | null;
+                productName: string | null;
                 /** Format: date-time */
                 periodStart: string;
                 /** Format: date-time */
                 periodEnd: string;
                 cancelAtPeriodEnd: boolean;
                 gatewaySubscriptionId: string | null;
+            }[];
+            /** @description Planos ativos do app da instalação (para nova assinatura) */
+            availablePlans: {
+                id: number;
+                productId: number;
+                productName: string;
+                name: string;
+                amount: number;
+                interval: ("monthly" | "quarterly" | "semiannual" | "yearly") | null;
+                /** @enum {string} */
+                type: "subscription" | "one_time";
+                trial: boolean;
             }[];
             stripeSubscriptions: {
                 id: string;

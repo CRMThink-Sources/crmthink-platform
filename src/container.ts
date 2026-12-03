@@ -390,6 +390,9 @@ export function buildContainer(deps: ContainerDeps) {
     env.stripe.environment === 'production'
       ? 'https://dashboard.stripe.com'
       : 'https://dashboard.stripe.com/test',
+    catalog,
+    plans,
+    registry,
   )
   const placementAuth = new PlacementAuth(
     env.placement,

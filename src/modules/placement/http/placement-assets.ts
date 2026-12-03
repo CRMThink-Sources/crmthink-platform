@@ -34,6 +34,29 @@ label { display:block; font-size:12px; color:var(--muted); margin:6px 0 2px; }
 a { color:var(--accent); }
 .mt { margin-top:8px; }
 .mt2 { margin-top:14px; }
+.hidden { display:none; }
+.scroll { overflow-x:auto; }
+.head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 12px; }
+.head h1 { margin:0; }
+.head .sub { color:var(--muted); }
+.tag.ok { background:#d1fae5; color:#065f46; }
+.tag.warn { background:#fef3c7; color:#92400e; }
+.tag.bad { background:#fee2e2; color:#991b1b; }
+.tag.info { background:#dbeafe; color:#1e40af; }
+.tag.muted { background:#f3f4f6; color:#4b5563; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:8px; }
+.tile { border:1px solid var(--line); border-radius:8px; padding:12px; background:#fcfcfd; }
+.tile h3 { font-size:14px; margin:0 0 2px; }
+.tile p { margin:0 0 8px; font-size:13px; }
+.tile.wide { grid-column:1 / -1; }
+.field { margin:0 0 8px; }
+.field label { margin:0 0 2px; }
+.field input, .field select { width:100%; }
+.row .field { flex:1 1 200px; }
+button.danger { background:#b45309; border-color:#b45309; color:#fff; }
+.title { font-weight:600; }
+.detail { color:var(--muted); font-size:12px; }
+.nowrap { white-space:nowrap; }
 `
 
 export const PLACEMENT_JS = `
@@ -61,24 +84,81 @@ export const PLACEMENT_JS = `
     return node
   }
   function when(iso) { return iso ? new Date(iso).toLocaleString('pt-BR') : '-' }
+  function day(iso) { return iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '-' }
   function money(cents, currency) {
     try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: String(currency || 'brl').toUpperCase() }).format(cents / 100) }
     catch (e) { return String(cents / 100) }
   }
-  function kv(label, value) { return el('div', { class: 'kv' }, [el('b', { text: label }), el('span', { text: value === null || value === undefined || value === '' ? '-' : String(value) })]) }
+  function has(text, part) { return String(text || '').indexOf(part) !== -1 }
+  function kv(label, value) {
+    var node = value && typeof value === 'object' ? value : el('span', { text: value === null || value === undefined || value === '' ? '-' : String(value) })
+    return el('div', { class: 'kv' }, [el('b', { text: label }), node])
+  }
   function card(title, kids) { return el('section', { class: 'card' }, [el('h2', { text: title })].concat(kids)) }
   function banner(kind, text) { return el('div', { class: 'banner ' + kind, text: text }) }
+  function tag(text, tone) { return el('span', { class: 'tag ' + (tone || 'muted'), text: text }) }
   function table(head, rows) {
     if (!rows.length) return el('p', { class: 'muted', text: 'Nada para mostrar.' })
-    return el('table', {}, [
+    return el('div', { class: 'scroll' }, [el('table', {}, [
       el('thead', {}, [el('tr', {}, head.map(function (h) { return el('th', { text: h }) }))]),
       el('tbody', {}, rows.map(function (r) { return el('tr', {}, r.map(function (c) { return el('td', {}, [c]) })) })),
-    ])
+    ])])
   }
   function cell(text) { return document.createTextNode(text === null || text === undefined || text === '' ? '-' : String(text)) }
+  function two(title, detail) {
+    return el('div', {}, [el('div', { class: 'title', text: title }), detail ? el('div', { class: 'detail', text: detail }) : null])
+  }
   function link(href, text) {
     if (!href || href.indexOf('https://') !== 0) return cell(text)
     return el('a', { href: href, target: '_blank', rel: 'noopener noreferrer', text: text })
+  }
+
+  // Nomes em português
+  var INSTALL_STATUS = { ACTIVE: ['Ativa', 'ok'], INSTALLING: ['Instalando', 'info'], INSTALL_PENDING: ['Instalação pendente', 'warn'], UNINSTALLED: ['Desinstalada', 'muted'], AUTH_ERROR: ['Erro de autenticação', 'bad'] }
+  var TOKEN_HEALTH = { ok: ['Token saudável', 'ok'], refresh_failing: ['Renovação do token falhando', 'bad'], missing: ['Sem token', 'bad'] }
+  var SUB_STATUS = { trialing: ['Em trial', 'info'], active: ['Ativa', 'ok'], past_due: ['Em atraso', 'warn'], cancelled: ['Cancelada', 'muted'], canceled: ['Cancelada', 'muted'], trial_expired: ['Trial expirado', 'muted'], incomplete: ['Incompleta', 'warn'], incomplete_expired: ['Expirada', 'muted'], unpaid: ['Não paga', 'bad'], paused: ['Pausada', 'muted'] }
+  var INVOICE_STATUS = { paid: ['Paga', 'ok'], open: ['Em aberto', 'warn'], draft: ['Rascunho', 'muted'], void: ['Anulada', 'muted'], uncollectible: ['Incobrável', 'bad'] }
+  var EVENT_STATUS = { pending: ['Aguardando envio', 'warn'], delivered: ['Entregue ao app', 'ok'], dead: ['Falhou (sem mais tentativas)', 'bad'] }
+  var PURCHASE_STATUS = { paid: ['Paga', 'ok'], pending: ['Pendente', 'warn'], refunded: ['Reembolsada', 'muted'], partially_refunded: ['Reembolso parcial', 'warn'], failed: ['Falhou', 'bad'] }
+  var MODALITY = { stripe: 'Cartão (Stripe)', manual: 'Manual' }
+  var INTERVAL = { monthly: 'mês', quarterly: 'trimestre', semiannual: 'semestre', yearly: 'ano' }
+  var EVENT_NAMES = {
+    'installation.created': 'App instalado', 'installation.reinstalled': 'App reinstalado', 'installation.removed': 'App removido do portal',
+    'installation.auth_error': 'Erro de autenticação do token', 'installation.auth_restored': 'Autenticação restaurada',
+    'subscription.trial_started': 'Trial iniciado', 'subscription.activated': 'Assinatura ativada', 'subscription.renewed': 'Assinatura renovada',
+    'subscription.plan_changed': 'Plano alterado', 'subscription.past_due': 'Pagamento em atraso', 'subscription.recovered': 'Pagamento regularizado',
+    'subscription.cancel_scheduled': 'Cancelamento agendado', 'subscription.ended': 'Assinatura encerrada', 'subscription.period_ending': 'Período prestes a terminar',
+    'subscription.item_changed': 'Item da assinatura alterado', 'purchase.paid': 'Compra paga', 'charge.refunded': 'Cobrança reembolsada', 'charge.disputed': 'Cobrança contestada',
+  }
+  var KIND_NAMES = { event: 'Evento enviado ao app', install_attempt: 'Instalação', purchase: 'Compra avulsa', admin_action: 'Ação da equipe' }
+  function named(map, key) { var v = map[key]; return v ? tag(v[0], v[1]) : tag(key || '-', 'muted') }
+  function planName(p) { return (p.productName ? p.productName + ' · ' : '') + (p.planName || ('Plano #' + p.planId)) }
+  function planOption(p) {
+    var price = p.amount ? ' · ' + money(p.amount, 'brl') + (p.interval ? '/' + INTERVAL[p.interval] : '') : ''
+    return p.productName + ' · ' + p.name + price
+  }
+  function actorName(a) {
+    var v = String(a || '')
+    if (v.indexOf('bitrix:') === 0) return 'usuário do Bitrix #' + v.slice(7)
+    if (v.indexOf('operator:') === 0) return 'operador do backoffice'
+    if (v.indexOf('token:') === 0) return 'script'
+    return v
+  }
+  function adminActionName(a) {
+    if (has(a, '/trial')) return 'Trial concedido'
+    if (has(a, '/subscriptions')) return 'Assinatura manual criada'
+    if (has(a, '/token/refresh')) return 'Token do Bitrix renovado'
+    if (has(a, '/resend')) return 'Evento reenviado'
+    if (a === 'placement.open_denied') return 'Acesso negado à aba'
+    if (a === 'placement.setup') return 'Aba registrada no portal'
+    return a
+  }
+  var ERRORS = {
+    TRIAL_ALREADY_USED: 'Esta instalação já usou o trial.',
+    SUBSCRIPTIONS_READ_ONLY: 'Assinaturas manuais só podem ser criadas no ambiente de produção.',
+    REASON_REQUIRED: 'Informe o motivo da ação.',
+    REASON_INVALID: 'O motivo deve ter até 500 caracteres, em uma linha.',
+    PLACEMENT_SESSION_MISMATCH: 'A sessão desta página é de outra instalação. Reabra a aba.',
   }
 
   function api(method, path, payload, reason) {
@@ -104,7 +184,8 @@ export const PLACEMENT_JS = `
   }
   function explain(e) {
     if (e.status === 401) return 'Sessão expirada. Reabra a aba da instalação no Bitrix24.'
-    return (e.code ? e.code + ': ' : '') + e.message
+    var friendly = ERRORS[e.code]
+    return friendly ? friendly + ' (' + e.code + ')' : (e.code ? e.code + ': ' : '') + e.message
   }
 
   var flash = el('div', {})
@@ -114,9 +195,16 @@ export const PLACEMENT_JS = `
     fn().then(function (r) { done(r); load() }, function (e) { say('bad', explain(e)) }).then(function () { button.disabled = expired })
   }
 
-  var reasonInput = el('input', { type: 'text', maxlength: '500', placeholder: 'Motivo (obrigatório para nova assinatura)', size: '48' })
+  var reasonInput = el('input', { type: 'text', maxlength: '500', placeholder: 'Ex.: cliente pediu extensão, cobrança duplicada' })
 
-  function actionsCard() {
+  function tile(title, text, kids, wide) {
+    return el('div', { class: wide ? 'tile wide' : 'tile' }, [el('h3', { text: title }), el('p', { class: 'muted', text: text })].concat(kids))
+  }
+  function field(label, input, extraClass) {
+    return el('div', { class: extraClass ? 'field ' + extraClass : 'field' }, [el('label', { text: label }), input])
+  }
+
+  function actionsCard(plans, trialUsed) {
     var trialBtn = el('button', { text: 'Conceder trial', onclick: function () {
       run(trialBtn, function () { return api('POST', '/trial', {}, reasonInput.value.trim()) },
         function (r) { say('ok', 'Trial concedido até ' + when(r.trialEndsAt)) })
@@ -125,41 +213,81 @@ export const PLACEMENT_JS = `
       run(refreshBtn, function () { return api('POST', '/token/refresh', {}, reasonInput.value.trim()) },
         function (r) { say('ok', 'Token renovado, vale até ' + when(r.expiresAt)) })
     } })
-    var plan = el('input', { type: 'number', min: '1', step: '1', placeholder: 'ID do plano' })
-    var kind = el('select', {}, [el('option', { value: 'manual', text: 'Manual (boleto, contrato)' }), el('option', { value: 'bonus', text: 'Bonificação' })])
+
+    var offered = plans.filter(function (p) { return !p.trial && p.type === 'subscription' })
+    var planPick
+    if (offered.length) {
+      planPick = el('select', {}, offered.map(function (p) { return el('option', { value: String(p.id), text: planOption(p) }) }))
+      planPick.value = String(offered[0].id)
+    } else {
+      planPick = el('input', { type: 'number', min: '1', step: '1', placeholder: 'ID do plano' })
+    }
+    var kind = el('select', {}, [el('option', { value: 'manual', text: 'Manual (boleto, contrato)' }), el('option', { value: 'bonus', text: 'Bonificação (cortesia)' })])
+    kind.value = 'manual'
+    var next = new Date()
+    next.setUTCFullYear(next.getUTCFullYear() + 1)
     var end = el('input', { type: 'date' })
-    var who = el('input', { type: 'text', maxlength: '200', placeholder: 'Quem autorizou (bonificação)' })
+    end.value = next.toISOString().slice(0, 10)
+    var who = el('input', { type: 'text', maxlength: '200', placeholder: 'Nome de quem autorizou a bonificação' })
+    var whoField = field('Autorizado por', who, 'hidden')
+    kind.addEventListener('change', function () { whoField.className = kind.value === 'bonus' ? 'field' : 'field hidden' })
+
+    var armed = false
     var subBtn = el('button', { class: 'primary', text: 'Criar assinatura', onclick: function () {
-      var payload = { planId: Number(plan.value), kind: kind.value, periodEnd: end.value }
-      if (who.value.trim()) payload.approvedBy = who.value.trim()
       if (!reasonInput.value.trim()) { say('bad', 'Informe o motivo antes de criar a assinatura.'); return }
+      var chosen = Number(planPick.value)
+      if (!chosen || !end.value) { say('bad', 'Escolha o plano e a data de fim do período.'); return }
+      if (!armed) {
+        armed = true
+        subBtn.textContent = 'Confirmar criação'
+        subBtn.className = 'danger'
+        say('warn', 'Confirme: a assinatura será criada até ' + end.value.split('-').reverse().join('/') + ' e fica registrada na auditoria. Clique em Confirmar criação para concluir.')
+        return
+      }
+      var payload = { planId: chosen, kind: kind.value, periodEnd: end.value }
+      if (who.value.trim()) payload.approvedBy = who.value.trim()
       run(subBtn, function () { return api('POST', '/subscriptions', payload, reasonInput.value.trim()) },
-        function (r) { say('ok', 'Assinatura ' + r.subscriptionId + ' criada (' + r.status + ')') })
+        function (r) { say('ok', 'Assinatura #' + r.subscriptionId + ' criada (' + r.status + ').') })
     } })
+
     return card('Ações', [
-      el('label', { text: 'Motivo (fica na auditoria)' }), reasonInput,
-      el('div', { class: 'actions mt' }, [trialBtn, refreshBtn]),
-      el('h2', { class: 'mt2', text: 'Nova assinatura (manual ou bonificação)' }),
-      el('div', { class: 'row' }, [
-        el('div', {}, [el('label', { text: 'Plano' }), plan]),
-        el('div', {}, [el('label', { text: 'Tipo' }), kind]),
-        el('div', {}, [el('label', { text: 'Fim do período' }), end]),
-        el('div', {}, [el('label', { text: 'Autorizado por' }), who]),
-        subBtn,
+      el('p', { class: 'muted', text: 'Tudo o que você fizer aqui fica registrado na auditoria com o seu usuário do Bitrix.' }),
+      field('Motivo (opcional; obrigatório para criar assinatura)', reasonInput),
+      el('div', { class: 'tiles' }, [
+        tile('Conceder trial', trialUsed ? 'Esta instalação já usou o trial; a plataforma deve recusar.' : 'Libera o período de teste desta instalação (uma vez por instalação).', [trialBtn]),
+        tile('Renovar token do Bitrix', 'Força a renovação do token de acesso ao portal do cliente. Use quando a integração parar de responder.', [refreshBtn]),
+        tile('Nova assinatura manual', 'Cria uma assinatura sem passar pelo cartão: contrato, boleto ou cortesia. Só em produção.', [
+          el('div', { class: 'row' }, [field('Plano', planPick), field('Tipo', kind), field('Válida até', end)]),
+          whoField, subBtn,
+        ], true),
       ]),
     ])
   }
 
-  function renderSummary(s) {
+  function renderHeader(s) {
+    return el('div', { class: 'head' }, [
+      el('h1', { text: (s.app ? s.app.name : s.appCode) + ' · ' + s.domain }),
+      named(INSTALL_STATUS, s.status),
+      named(TOKEN_HEALTH, (s.token || {}).health),
+      el('span', { class: 'sub', text: 'Instalação #' + s.id }),
+    ])
+  }
+
+  function renderSummary(s, billing) {
     var t = s.token || {}
     var sub = s.subscription && s.subscription.available ? s.subscription.current : null
-    return card('Instalação', [el('div', { class: 'grid' }, [
-      kv('Instalação', s.id), kv('App', s.app ? s.app.name : s.appCode), kv('Domínio', s.domain), kv('Status', s.status),
-      kv('Instalada em', when(s.installedAt)), kv('Ativada em', when(s.activatedAt)), kv('Desinstalada em', when(s.uninstalledAt)),
-      kv('Trial usado', s.trialUsed ? 'sim' : 'não'),
+    var current = '-'
+    if (sub) {
+      var match = billing ? billing.portalSubscriptions.filter(function (x) { return x.planId === sub.plan.id })[0] : null
+      var name = match ? planName(match) : 'Plano #' + sub.plan.id
+      current = el('span', {}, [name + ' · ', named(SUB_STATUS, sub.status), ' até ' + day(sub.periodEnd)])
+    } else if (s.subscription && s.subscription.available) current = 'Nenhuma assinatura vigente'
+    return card('Resumo', [el('div', { class: 'grid' }, [
+      kv('Assinatura vigente', current),
       kv('Contato', s.contact ? [s.contact.name, s.contact.email, s.contact.phone].filter(Boolean).join(' · ') : '-'),
-      kv('Token', t.health || '-'), kv('Token expira em', when(t.expiresAt)), kv('Falhas de renovação', t.refreshFailures),
-      kv('Assinatura vigente', sub ? sub.status + ' · plano ' + sub.plan.id + ' · até ' + when(sub.periodEnd) : 'nenhuma'),
+      kv('Instalada em', when(s.installedAt)), kv('Ativada em', when(s.activatedAt)), kv('Desinstalada em', s.uninstalledAt ? when(s.uninstalledAt) : '-'),
+      kv('Trial', s.trialUsed ? 'já usado' : 'disponível'),
+      kv('Token expira em', when(t.expiresAt)), kv('Falhas de renovação do token', t.refreshFailures === undefined ? '-' : t.refreshFailures),
     ])])
   }
 
@@ -178,51 +306,73 @@ export const PLACEMENT_JS = `
     if (c.status === 'ok' && c.items.length > 1) {
       out.push(banner('warn', 'Cliente duplicado no Stripe: ' + c.items.length + ' registros unificados. Original: ' + c.originalId + '. Leitura de ' + when(c.readAt) + '.'))
     }
+    out.push(card('Assinaturas do portal', [table(['Plano', 'Situação', 'Forma', 'Período', 'Cancelamento'], b.portalSubscriptions.map(function (s) {
+      return [two(planName(s), 'Assinatura #' + s.id), named(SUB_STATUS, s.status), cell(MODALITY[s.modality] || s.modality), cell(day(s.periodStart) + ' a ' + day(s.periodEnd)), s.cancelAtPeriodEnd ? tag('Cancela no fim do período', 'warn') : cell('-')]
+    }))]))
     if (c.items.length) {
       out.push(card('Clientes no Stripe', [table(['Cliente', 'E-mail', 'Nome', 'Situação'], c.items.map(function (i) {
         return [link(i.dashboardUrl, i.id), cell(i.email), cell(i.name), el('span', { class: i.duplicateOf ? 'tag dup' : 'tag', text: i.duplicateOf ? 'duplicata de ' + i.duplicateOf : (i.id === c.originalId ? 'original' : 'cliente') })]
       }))]))
     }
-    out.push(card('Assinaturas do portal (SPA 1142)', [table(['ID', 'Status', 'Modalidade', 'Plano', 'Período', 'Cancela no fim'], b.portalSubscriptions.map(function (s) {
-      return [cell(s.id), cell(s.status), cell(s.modality), cell(s.planId), cell(when(s.periodStart) + ' → ' + when(s.periodEnd)), cell(s.cancelAtPeriodEnd ? 'sim' : 'não')]
-    }))]))
     if (c.status === 'ok') {
-      out.push(card('Assinaturas no Stripe', [table(['Assinatura', 'Cliente', 'Status', 'Fim do período', 'Cancela no fim'], b.stripeSubscriptions.map(function (s) {
-        return [cell(s.id), cell(s.customerId), cell(s.status), cell(when(s.periodEnd)), cell(s.cancelAtPeriodEnd ? 'sim' : 'não')]
+      out.push(card('Assinaturas no Stripe', [table(['Assinatura', 'Cliente', 'Situação', 'Fim do período', 'Cancelamento'], b.stripeSubscriptions.map(function (s) {
+        return [cell(s.id), cell(s.customerId), named(SUB_STATUS, s.status), cell(day(s.periodEnd)), s.cancelAtPeriodEnd ? tag('Cancela no fim do período', 'warn') : cell('-')]
       }))]))
-      out.push(card('Compras e cobranças', [table(['Data', 'Cobrança', 'Cliente', 'Valor', 'Reembolsado', 'Descrição'], b.charges.map(function (x) {
-        return [cell(when(x.createdAt)), cell(x.id), cell(x.customerId), cell(money(x.amount, x.currency) + (x.paid ? '' : ' (não pago)')), cell(x.amountRefunded ? money(x.amountRefunded, x.currency) : '-'), cell(x.description)]
+      out.push(card('Compras e cobranças', [table(['Data', 'Descrição', 'Valor', 'Reembolsado', 'Cliente'], b.charges.map(function (x) {
+        return [cell(when(x.createdAt)), two(x.description || 'Cobrança', x.id), el('span', {}, [money(x.amount, x.currency) + ' ', x.paid ? null : tag('Não paga', 'bad')]), cell(x.amountRefunded ? money(x.amountRefunded, x.currency) : '-'), cell(x.customerId)]
       }))]))
-      out.push(card('Faturas', [table(['Data', 'Número', 'Cliente', 'Status', 'Pago', 'Link'], b.invoices.map(function (x) {
-        return [cell(when(x.createdAt)), cell(x.number || x.id), cell(x.customerId), cell(x.status), cell(money(x.amountPaid, x.currency)), link(x.hostedUrl, 'abrir')]
+      out.push(card('Faturas', [table(['Data', 'Número', 'Situação', 'Valor pago', 'Cliente', ''], b.invoices.map(function (x) {
+        return [cell(when(x.createdAt)), cell(x.number || x.id), named(INVOICE_STATUS, x.status), cell(money(x.amountPaid, x.currency)), cell(x.customerId), link(x.hostedUrl, 'abrir fatura')]
       }))]))
     }
     return out
   }
 
+  function describeItem(i) {
+    var d = i.data || {}
+    if (i.kind === 'event') {
+      var last = (d.deliveries || [])[0]
+      var parts = [d.attempts ? d.attempts + ' tentativa(s) de envio' : 'ainda não enviado']
+      if (last && last.statusCode) parts.push('última resposta do app: HTTP ' + last.statusCode)
+      if (last && last.error) parts.push('erro: ' + last.error)
+      if (d.subscriptionId) parts.push('assinatura #' + d.subscriptionId)
+      return { title: EVENT_NAMES[d.type] || d.type, detail: parts.join(' · ') + ' · ' + d.type, status: named(EVENT_STATUS, d.status) }
+    }
+    if (i.kind === 'purchase') {
+      var refund = d.amountRefunded ? ' · reembolsado ' + money(d.amountRefunded, 'brl') : ''
+      return { title: 'Compra avulsa de ' + money(d.amount || 0, 'brl'), detail: 'Quantidade: ' + (d.quantity || 1) + refund, status: named(PURCHASE_STATUS, d.status) }
+    }
+    if (i.kind === 'admin_action') {
+      var failed = d.statusCode && d.statusCode >= 400
+      return { title: adminActionName(d.action), detail: 'Por ' + actorName(d.actor) + (d.errorCode ? ' · erro ' + d.errorCode : ''), status: failed ? tag('Recusada', 'bad') : tag('Concluída', 'ok') }
+    }
+    var ok = d.status === 'ok' || d.status === 'success' || d.status === 'done'
+    return { title: 'Etapa da instalação: ' + d.step, detail: d.error || '', status: tag(d.status || '-', ok ? 'ok' : (d.error ? 'bad' : 'muted')) }
+  }
+
   function renderTimeline(t) {
-    return card('Eventos recentes', [table(['Quando', 'Tipo', 'Resumo', ''], t.items.map(function (i) {
+    return card('Eventos recentes', [table(['Quando', 'Tipo', 'O que aconteceu', 'Situação', ''], t.items.map(function (i) {
+      var info = describeItem(i)
       var action = cell('')
       if (i.kind === 'event') {
         var btn = el('button', { text: 'Reenviar', onclick: function () {
           run(btn, function () { return api('POST', '/events/' + encodeURIComponent(i.ref.id) + '/resend', {}, reasonInput.value.trim()) },
-            function () { say('ok', 'Evento reenfileirado.') })
+            function () { say('ok', 'Evento reenfileirado para envio ao app.') })
         } })
         action = btn
       }
-      return [cell(when(i.occurredAt)), cell(i.kind), cell(i.summary), action]
+      return [el('span', { class: 'nowrap', text: when(i.occurredAt) }), tag(KIND_NAMES[i.kind] || i.kind, 'muted'), two(info.title, info.detail), info.status, action]
     }))])
   }
 
   function load() {
-    var parts = {
-      summary: api('GET', ''), billing: api('GET', '/billing'), timeline: api('GET', '/timeline?limit=20'),
-    }
-    Promise.allSettled([parts.summary, parts.billing, parts.timeline]).then(function (r) {
+    Promise.allSettled([api('GET', ''), api('GET', '/billing'), api('GET', '/timeline?limit=20')]).then(function (r) {
       var nodes = [flash]
-      if (r[0].status === 'fulfilled') nodes.push(renderSummary(r[0].value)); else nodes.push(banner('bad', explain(r[0].reason)))
-      if (r[1].status === 'fulfilled') renderBilling(r[1].value).forEach(function (n) { nodes.push(n) }); else nodes.push(banner('bad', explain(r[1].reason)))
-      nodes.push(actionsCard())
+      var summary = r[0].status === 'fulfilled' ? r[0].value : null
+      var billing = r[1].status === 'fulfilled' ? r[1].value : null
+      if (summary) { nodes.push(renderHeader(summary)); nodes.push(renderSummary(summary, billing)) } else nodes.push(banner('bad', explain(r[0].reason)))
+      nodes.push(actionsCard(billing ? billing.availablePlans : [], summary ? summary.trialUsed : false))
+      if (billing) renderBilling(billing).forEach(function (n) { nodes.push(n) }); else nodes.push(banner('bad', explain(r[1].reason)))
       if (r[2].status === 'fulfilled') nodes.push(renderTimeline(r[2].value)); else nodes.push(banner('bad', explain(r[2].reason)))
       root.replaceChildren.apply(root, nodes)
     })

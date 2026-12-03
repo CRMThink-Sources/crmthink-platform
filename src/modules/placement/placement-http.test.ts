@@ -359,6 +359,15 @@ describe('placement: cliente unificado na aba', () => {
     expect(res.body.charges).toMatchObject([
       { id: 'ch_pack', customerId: 'cus_A' },
     ])
+    // Nome do plano em cada assinatura e planos disponíveis para nova assinatura.
+    expect(
+      res.body.portalSubscriptions.find(
+        (s: { planId: number }) => s.planId === 501,
+      ),
+    ).toMatchObject({ planName: 'Básico', productName: 'GPTMaker' })
+    expect(res.body.availablePlans.map((p: { id: number }) => p.id)).toEqual(
+      expect.arrayContaining([501, 502]),
+    )
     // O trial da instalação e a assinatura paga ficam no portal.
     expect(
       res.body.portalSubscriptions.some(

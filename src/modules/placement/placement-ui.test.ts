@@ -93,8 +93,45 @@ describe('placement: o script da página', () => {
     expect(text).toContain('Original: cus_A')
     expect(text).toContain('duplicata de cus_A')
     expect(text).toContain('Pacote 1000')
-    expect(text).toContain('Assinaturas do portal (SPA 1142)')
+    expect(text).toContain('Assinaturas do portal')
     expect(text).toContain('Eventos recentes')
+  })
+
+  it('mostra o nome do plano e nomeia eventos e situações em português', async () => {
+    const ctx = await withDuplicateCustomer()
+    const { app } = await openUi(ctx.h, ctx.spaItemId)
+    await until(() => textOf(app).includes('Eventos recentes'))
+    const text = textOf(app)
+    expect(text).toContain('GPTMaker · Básico')
+    expect(text).not.toContain('Plano #501')
+    expect(text).toContain('Assinatura ativada')
+    expect(text).toContain('Aguardando envio')
+    expect(text).toContain('Evento enviado ao app')
+  })
+
+  it('criar assinatura pede confirmação e só então chama a API', async () => {
+    const ctx = await setup({ PLATFORM_ENVIRONMENT: 'production' })
+    bitrixUser(ctx.h, 'tok-admin')
+    const calls: string[] = []
+    const { app } = await openUi(ctx.h, ctx.spaItemId, {
+      onFetch: (url, method) => calls.push(`${method} ${url}`),
+    })
+    await until(() => textOf(app).includes('Criar assinatura'))
+    const reason = app.find(
+      node => node.tagName === 'input' && node.getAttribute('type') === 'text',
+    )[0] as FakeNode
+    reason.value = 'contrato assinado'
+    const plan = app.find(node => node.tagName === 'select')[0] as FakeNode
+    expect(textOf(plan)).toContain('GPTMaker · Básico')
+    const before = calls.length
+    app.findByText('button', 'Criar assinatura').click()
+    await until(() => textOf(app).includes('Confirmar criação'))
+    expect(calls.length).toBe(before)
+    app.findByText('button', 'Confirmar criação').click()
+    await until(() => textOf(app).includes('criada'))
+    expect(
+      calls.some(c => c.startsWith('post ') && c.endsWith('/subscriptions')),
+    ).toBe(true)
   })
 
   it('mostra aviso quando o Stripe está fora do ar', async () => {

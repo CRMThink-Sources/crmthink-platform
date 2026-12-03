@@ -18041,6 +18041,19 @@
                 "planId": {
                   "type": "integer"
                 },
+                "planName": {
+                  "description": "Nome do plano no catálogo; nulo se não existe mais",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "productName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "periodStart": {
                   "type": "string",
                   "format": "date-time"
@@ -18064,6 +18077,8 @@
                 "status",
                 "modality",
                 "planId",
+                "planName",
+                "productName",
                 "periodStart",
                 "periodEnd",
                 "cancelAtPeriodEnd",
@@ -18072,6 +18087,67 @@
               "additionalProperties": false
             },
             "description": "Assinaturas do SPA 1142, da mais nova para a mais antiga"
+          },
+          "availablePlans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "productId": {
+                  "type": "integer"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "interval": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "monthly",
+                        "quarterly",
+                        "semiannual",
+                        "yearly"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "subscription",
+                    "one_time"
+                  ]
+                },
+                "trial": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "productName",
+                "name",
+                "amount",
+                "interval",
+                "type",
+                "trial"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Planos ativos do app da instalação (para nova assinatura)"
           },
           "stripeSubscriptions": {
             "type": "array",
@@ -18224,6 +18300,7 @@
         "required": [
           "customers",
           "portalSubscriptions",
+          "availablePlans",
           "stripeSubscriptions",
           "invoices",
           "charges"
