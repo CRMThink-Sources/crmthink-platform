@@ -134,6 +134,27 @@ describe('placement: o script da página', () => {
     ).toBe(true)
   })
 
+  it('organiza a tela em abas e troca de aba ao clicar', async () => {
+    const ctx = await withDuplicateCustomer()
+    const { app } = await openUi(ctx.h, ctx.spaItemId)
+    await until(() => textOf(app).includes('Eventos recentes'))
+    const tab = (name: string) =>
+      app.find(
+        node =>
+          node.tagName === 'button' &&
+          node.className.startsWith('tab') &&
+          textOf(node).startsWith(name),
+      )[0] as FakeNode
+    expect(tab('Resumo').className).toBe('tab active')
+    expect(tab('Assinaturas').className).toBe('tab')
+    expect(textOf(tab('Assinaturas'))).toContain('2')
+    tab('Eventos').click()
+    expect(tab('Eventos').className).toBe('tab active')
+    expect(tab('Resumo').className).toBe('tab')
+    // O aviso de duplicidade fica fora das abas: sempre visível.
+    expect(textOf(app)).toContain('Cliente duplicado no Stripe')
+  })
+
   it('mostra aviso quando o Stripe está fora do ar', async () => {
     const ctx = await withDuplicateCustomer()
     ctx.h.gateway.customerError = new Error('stripe fora do ar')
