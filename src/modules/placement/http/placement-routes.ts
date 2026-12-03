@@ -87,8 +87,14 @@ function friendly(error: HttpError): string {
       return 'O Bitrix24 não respondeu. Reabra a aba em instantes.'
     case 'PLACEMENT_DISABLED':
       return 'Esta aba não está ativada nesta plataforma.'
+    case 'APP_INACTIVE':
+      return 'O aplicativo não está cadastrado ou ativo na plataforma (confira PLACEMENT_APP_CODE e o cadastro do app).'
+    case 'TOKEN_APP_MISMATCH':
+      return 'O client_id do app no Bitrix não é o cadastrado na plataforma para este aplicativo.'
+    case 'PLACEMENT_DOMAIN_NOT_ALLOWED':
+      return 'Esta página só abre dentro do portal CRMThink configurado.'
     default:
-      return 'Não foi possível confirmar o acesso pelo portal CRMThink. Reabra a aba no Bitrix24.'
+      return `Não foi possível confirmar o acesso pelo portal CRMThink. Reabra a aba no Bitrix24. (código: ${error.code})`
   }
 }
 
