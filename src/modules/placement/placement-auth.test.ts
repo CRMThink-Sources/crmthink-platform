@@ -175,7 +175,10 @@ describe('placement: entrada do POST do Bitrix', () => {
   it('modo de configuração exige administrador (não registra nada para usuário comum)', async () => {
     bitrixUser(ctx.h, 'tok-user', { admin: false })
     await expect(
-      ctx.h.container.placementAuth.open({ AUTH_ID: 'tok-user', DOMAIN: PORTAL }),
+      ctx.h.container.placementAuth.open({
+        AUTH_ID: 'tok-user',
+        DOMAIN: PORTAL,
+      }),
     ).rejects.toMatchObject({ code: 'PLACEMENT_FORBIDDEN' })
     expect(ctx.h.portal.placements).toHaveLength(0)
   })

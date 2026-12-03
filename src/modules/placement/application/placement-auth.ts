@@ -9,10 +9,7 @@ import type {
   InstallationView,
 } from '@/modules/installations/ports'
 import type { PlacementSessions } from './placement-session'
-import type {
-  PlacementBinder,
-  PlacementBindResult,
-} from './placement-binder'
+import type { PlacementBinder, PlacementBindResult } from './placement-binder'
 
 export type PlacementConfig = {
   /** Portal fixo; o token só vale nele e o `DOMAIN` do POST é ignorado. */
@@ -68,7 +65,11 @@ export type PlacementOpened =
     }
   | { status: 'installation_not_found' }
   /** App aberto pelo menu (sem item da SPA): registra a aba e informa o resultado. */
-  | { status: 'setup'; user: { id: string; name: string }; bind: PlacementBindResult }
+  | {
+      status: 'setup'
+      user: { id: string; name: string }
+      bind: PlacementBindResult
+    }
 
 /**
  * Entrada do placement: nada que venha do navegador vale como identidade. O token é
@@ -144,7 +145,11 @@ export class PlacementAuth {
         errorCode: bind.status === 'failed' ? bind.code : null,
         summary: { via: 'placement', userName: user.name, result: bind.status },
       })
-      return { status: 'setup', user: { id: user.userId, name: user.name }, bind }
+      return {
+        status: 'setup',
+        user: { id: user.userId, name: user.name },
+        bind,
+      }
     }
     const installation = await this.installations.findBySpaItemId(spaItemId)
     if (!installation) return { status: 'installation_not_found' }

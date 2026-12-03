@@ -136,7 +136,10 @@ describe('placement: página', () => {
   })
 
   it('DOMAIN só na query (como o Bitrix manda) abre a aba; query de outro portal é recusada', async () => {
-    const { DOMAIN: _domain, ...body } = placementPost('tok-admin', ctx.spaItemId)
+    const { DOMAIN: _domain, ...body } = placementPost(
+      'tok-admin',
+      ctx.spaItemId,
+    )
     const ok = await http(ctx.h)
       .post(`/placement/installation?DOMAIN=${PORTAL}&PROTOCOL=1`)
       .type('form')
@@ -153,7 +156,11 @@ describe('placement: página', () => {
     const res = await http(ctx.h)
       .post(`/placement/installation?DOMAIN=${PORTAL}&PROTOCOL=1`)
       .type('form')
-      .send({ AUTH_ID: 'tok-admin', PLACEMENT: 'DEFAULT', PLACEMENT_OPTIONS: '[]' })
+      .send({
+        AUTH_ID: 'tok-admin',
+        PLACEMENT: 'DEFAULT',
+        PLACEMENT_OPTIONS: '[]',
+      })
     expect(res.status).toBe(200)
     expect(res.text).toContain('registrada')
     expect(res.text).not.toContain('tok-admin')
