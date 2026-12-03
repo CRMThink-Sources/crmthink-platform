@@ -335,6 +335,12 @@ o motivo** (`X-Admin-Reason`).
   provoque um evento numa instalação de teste e confira a entrega, a assinatura recalculada com o
   segredo e, derrubando a URL de propósito, a retentativa. Só então cadastre o destinatário real.
 
+## Aba da instalação no Bitrix (placement)
+
+Aba no card dos itens do SPA 1060, criada à mão no portal CRMThink. Passo a passo em
+[`docs/technical/placement.md`](../technical/placement.md): cadastrar o app interno, definir `PLACEMENT_APP_CODE` e
+registrar o handler `https://<plataforma>/placement/installation` no placement `CRM_DYNAMIC_1060_DETAIL_TAB`.
+
 ## Operadores do backoffice
 
 As listagens `/admin/events`, `/admin/stripe-events`, `/admin/installations`,

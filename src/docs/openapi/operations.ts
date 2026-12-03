@@ -24,6 +24,7 @@ import {
 } from '@/modules/events/webhook-endpoints'
 import { resendDeadSchema } from '@/modules/backoffice/http/webhook-endpoint-routes'
 import { trialRequestSchema } from '@/modules/billing/application/trial-service'
+import { placementOpenSchema } from '@/modules/placement/application/placement-auth'
 import {
   createAppSchema,
   updateAppSchema,
@@ -69,7 +70,12 @@ export type Tag =
 
 /** `admin`: sessão do backoffice (`adminSession`) ou token de script (`adminToken`). */
 export type Security =
-  'appApiKey' | 'admin' | 'stripeSignature' | 'paymentIntegrationKey' | 'none'
+  | 'appApiKey'
+  | 'admin'
+  | 'placementSession'
+  | 'stripeSignature'
+  | 'paymentIntegrationKey'
+  | 'none'
 
 /** Schema com nome de componente (`#/components/schemas/<id>`). */
 export type Named = { id: string; schema: z.ZodType }
@@ -80,6 +86,8 @@ export type ContentType =
   | 'application/x-www-form-urlencoded'
   | 'application/octet-stream'
   | 'text/html'
+  | 'text/css'
+  | 'application/javascript'
   | 'text/plain'
 
 export type ResponseDoc = {
@@ -132,6 +140,7 @@ const req = {
   updateItem: named('UpdateItemRequest', updateItemSchema),
   spaEvent: named('SpaEvent', spaEventSchema),
   trialRequest: named('TrialRequest', trialRequestSchema),
+  placementOpen: named('PlacementOpenRequest', placementOpenSchema),
   paymentNotice: named('PaymentNotice', paymentNoticeSchema),
   createWebhookEndpoint: named(
     'CreateWebhookEndpointRequest',
@@ -276,6 +285,11 @@ const res = {
     r.adminInstallationDetailSchema,
   ),
   timeline: named('InstallationTimeline', r.timelinePageSchema),
+  placementBilling: named('PlacementBilling', r.placementBillingSchema),
+  placementEventResend: named(
+    'PlacementEventResend',
+    r.placementEventResendSchema,
+  ),
   catalogView: named('CatalogView', r.catalogViewSchema),
   catalogProduct: named('CatalogProduct', r.catalogProductSchema),
   catalogPlan: named('CatalogPlan', r.catalogPlanSchema),
@@ -1620,6 +1634,196 @@ export const OPERATIONS: Operation[] = [
     pathParams: { kind: '`stripe` ou `spa`' },
     responses: { 200: json('Resultado da varredura', res.sweep) },
     errors: ['NOT_FOUND'],
+  },
+
+  // Aba da SPA 1060 (placement): só dentro do portal CRMThink, sem login próprio.
+  {
+    method: 'get',
+    path: '/placement/installation',
+    operationId: 'getPlacementHint',
+    tag: 'Operador',
+    summary: 'Aba da SPA 1060: acesso direto (só orienta)',
+    description:
+      'Fora do Bitrix a rota só explica como abrir a aba e nunca mostra dados de instalação.',
+    security: 'none',
+    responses: {
+      200: { description: 'Página HTML', contentType: 'text/html' },
+    },
+  },
+  {
+    method: 'post',
+    path: '/placement/installation',
+    operationId: 'openPlacement',
+    tag: 'Operador',
+    summary: 'Abrir a aba da instalação (POST do Bitrix)',
+    description:
+      'Handler do placement `CRM_DYNAMIC_1060_DETAIL_TAB`, chamado pelo Bitrix ao abrir a aba. O `AUTH_ID` é validado no portal configurado (`PLACEMENT_PORTAL_DOMAIN`) com `user.current` e `user.admin`; o `DOMAIN` do corpo só é conferido, nunca usado para validar. Responde HTML: a página, ou uma mensagem em 400 (corpo incompleto), 403 (portal diferente, token recusado ou usuário sem acesso), 404 (aba desligada ou item sem instalação) e 503 (Bitrix indisponível). A página só pode ser embutida pelo portal (`frame-ancestors`).',
+    security: 'none',
+    body: {
+      schema: req.placementOpen,
+      contentType: 'application/x-www-form-urlencoded',
+    },
+    responses: {
+      200: { description: 'Página da instalação', contentType: 'text/html' },
+      400: { description: 'Corpo incompleto (HTML)', contentType: 'text/html' },
+      403: { description: 'Acesso negado (HTML)', contentType: 'text/html' },
+      404: {
+        description: 'Aba desligada ou item sem instalação (HTML)',
+        contentType: 'text/html',
+      },
+      503: {
+        description: 'Bitrix indisponível (HTML)',
+        contentType: 'text/html',
+      },
+    },
+  },
+  {
+    method: 'get',
+    path: '/placement/assets/app.css',
+    operationId: 'getPlacementCss',
+    tag: 'Operador',
+    summary: 'Estilo da aba',
+    security: 'none',
+    responses: { 200: { description: 'CSS', contentType: 'text/css' } },
+  },
+  {
+    method: 'get',
+    path: '/placement/assets/app.js',
+    operationId: 'getPlacementScript',
+    tag: 'Operador',
+    summary: 'Script da aba',
+    security: 'none',
+    responses: {
+      200: { description: 'JavaScript', contentType: 'application/javascript' },
+    },
+  },
+  {
+    method: 'get',
+    path: '/placement/api/installations/{id}',
+    operationId: 'getPlacementInstallation',
+    tag: 'Operador',
+    summary: 'Aba: detalhe da instalação',
+    description:
+      'Mesmo conteúdo de `GET /admin/installations/{id}`, com a sessão curta da aba. Só vale para a instalação da sessão.',
+    security: 'placementSession',
+    pathParams: installationId,
+    responses: { 200: json('Instalação', res.adminInstallation) },
+    errors: ['INSTALLATION_NOT_FOUND'],
+  },
+  {
+    method: 'get',
+    path: '/placement/api/installations/{id}/billing',
+    operationId: 'getPlacementBilling',
+    tag: 'Operador',
+    summary: 'Aba: assinaturas, compras e faturas do cliente unificado',
+    description:
+      'Assinaturas do SPA 1142 e, do Stripe, clientes, assinaturas, faturas e cobranças (com reembolsos) de **todos** os clientes ligados por `metadata.duplicate_of`. Só leitura. Se o Stripe falhar, `customers.status` vem `unavailable` e só o portal é devolvido. O conjunto de clientes vem de cache de ~60 s (`customers.readAt`).',
+    security: 'placementSession',
+    pathParams: installationId,
+    responses: { 200: json('Cobrança unificada', res.placementBilling) },
+    errors: ['INSTALLATION_NOT_FOUND'],
+  },
+  {
+    method: 'get',
+    path: '/placement/api/installations/{id}/timeline',
+    operationId: 'getPlacementTimeline',
+    tag: 'Operador',
+    summary: 'Aba: linha do tempo da instalação',
+    description: 'Mesmo conteúdo de `GET /admin/installations/{id}/timeline`.',
+    security: 'placementSession',
+    pathParams: installationId,
+    query: [
+      ...PAGE_QUERY,
+      {
+        name: 'kind',
+        description:
+          'Tipos separados por vírgula: `install_attempt`, `event`, `purchase`, `admin_action`',
+      },
+      ...PERIOD_QUERY,
+    ],
+    responses: { 200: json('Itens', res.timeline) },
+    errors: ['INSTALLATION_NOT_FOUND', 'VALIDATION_ERROR'],
+  },
+  {
+    method: 'post',
+    path: '/placement/api/installations/{id}/trial',
+    operationId: 'placementStartTrial',
+    tag: 'Operador',
+    summary: 'Aba: conceder trial',
+    description:
+      'Mesmas regras de `POST /admin/installations/{id}/trial`. Auditado com o usuário do Bitrix.',
+    security: 'placementSession',
+    pathParams: installationId,
+    body: { schema: req.trialRequest, required: false },
+    responses: { 201: json('Trial iniciado', res.trialStarted) },
+    errors: [
+      'INSTALLATION_NOT_FOUND',
+      'APP_NOT_FOUND',
+      'TRIAL_NOT_CONFIGURED',
+      'TRIAL_ALREADY_USED',
+      'SUBSCRIPTION_ALREADY_EXISTS',
+      'BILLING_BUSY',
+    ],
+  },
+  {
+    method: 'post',
+    path: '/placement/api/installations/{id}/subscriptions',
+    operationId: 'placementCreateManualSubscription',
+    tag: 'Operador',
+    summary: 'Aba: criar assinatura manual ou bonificação',
+    description:
+      'Mesmas regras de `POST /admin/installations/{id}/subscriptions` (inclusive só em produção). O motivo é obrigatório e fica na auditoria.',
+    security: 'placementSession',
+    pathParams: installationId,
+    body: { schema: req.createManualSubscription },
+    responses: {
+      201: json('Assinatura criada', res.manualSubscriptionCreated),
+    },
+    errors: [
+      'INSTALLATION_NOT_FOUND',
+      ['INSTALLATION_NOT_ACTIVE', 409],
+      'PLAN_NOT_FOUND',
+      'PLAN_INACTIVE',
+      'PLAN_TYPE_MISMATCH',
+      'INVALID_PERIOD',
+      'SUBSCRIPTION_ALREADY_EXISTS',
+      'SUBSCRIPTIONS_READ_ONLY',
+      'SUBSCRIPTION_WRITE_FAILED',
+      'BILLING_BUSY',
+    ],
+  },
+  {
+    method: 'post',
+    path: '/placement/api/installations/{id}/token/refresh',
+    operationId: 'placementForceTokenRefresh',
+    tag: 'Operador',
+    summary: 'Aba: forçar a renovação do token do Bitrix',
+    description:
+      'Mesmas regras de `POST /admin/installations/{id}/token/refresh`. Nunca devolve o token.',
+    security: 'placementSession',
+    pathParams: installationId,
+    responses: { 200: json('Token renovado', res.tokenRefreshed) },
+    errors: [
+      'INSTALLATION_NOT_FOUND',
+      ['INSTALLATION_NOT_ACTIVE', 409],
+      'TOKEN_REFRESH_FAILED',
+      'BITRIX_UNAVAILABLE',
+      'TOKEN_REFRESH_BUSY',
+      'AUTH_ERROR',
+    ],
+  },
+  {
+    method: 'post',
+    path: '/placement/api/installations/{id}/events/{eventId}/resend',
+    operationId: 'placementResendEvent',
+    tag: 'Operador',
+    summary: 'Aba: reenviar um evento da instalação',
+    description:
+      'Reabre a janela de reenvio de 24 h de um evento **desta** instalação; evento de outra instalação responde `NOT_FOUND`.',
+    security: 'placementSession',
+    pathParams: { ...installationId, eventId: 'Id do evento (UUID)' },
+    responses: { 200: json('Evento reenfileirado', res.placementEventResend) },
+    errors: ['NOT_FOUND', 'VALIDATION_ERROR'],
   },
 ]
 

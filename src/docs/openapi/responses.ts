@@ -827,3 +827,102 @@ export const planUsageSchema = z.strictObject({
   }),
   trialOfApps: z.array(z.string()),
 }) satisfies z.ZodType<PlanUsage>
+
+// Aba da SPA 1060 (placement)
+
+export const placementBillingSchema = z.strictObject({
+  customers: z.strictObject({
+    status: z
+      .enum(['ok', 'no_customer', 'unavailable'])
+      .describe(
+        '`no_customer`: nenhuma assinatura da instalação passou pelo Stripe; `unavailable`: o Stripe falhou ou limitou as chamadas',
+      ),
+    readAt: isoDate
+      .nullable()
+      .describe('Quando o Stripe foi consultado (cache de ~60 s)'),
+    originalId: z
+      .string()
+      .nullable()
+      .describe('Raiz da cadeia de `duplicate_of`'),
+    warnings: z.array(
+      z.enum([
+        'customer_not_found',
+        'original_not_found',
+        'cycle',
+        'truncated',
+      ]),
+    ),
+    items: z.array(
+      z.strictObject({
+        id: z.string(),
+        email: z.string().nullable(),
+        name: z.string().nullable(),
+        duplicateOf: z
+          .string()
+          .nullable()
+          .describe('`metadata.duplicate_of` do cliente no Stripe'),
+        isSeed: z.boolean().describe('É o cliente ligado à instalação'),
+        dashboardUrl: z.string().url(),
+      }),
+    ),
+  }),
+  portalSubscriptions: z
+    .array(
+      z.strictObject({
+        id: z.number().int(),
+        status: z.string(),
+        modality: z.string(),
+        planId: z.number().int(),
+        periodStart: isoDate,
+        periodEnd: isoDate,
+        cancelAtPeriodEnd: z.boolean(),
+        gatewaySubscriptionId: z.string().nullable(),
+      }),
+    )
+    .describe('Assinaturas do SPA 1142, da mais nova para a mais antiga'),
+  stripeSubscriptions: z.array(
+    z.strictObject({
+      id: z.string(),
+      customerId: z.string(),
+      status: z.string(),
+      periodEnd: isoDate.nullable(),
+      cancelAtPeriodEnd: z.boolean(),
+    }),
+  ),
+  invoices: z.array(
+    z.strictObject({
+      id: z.string(),
+      customerId: z.string(),
+      number: z.string().nullable(),
+      status: z.string().nullable(),
+      amountPaid: z.number().int(),
+      currency: z.string(),
+      createdAt: isoDate,
+      hostedUrl: z.string().nullable(),
+    }),
+  ),
+  charges: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        customerId: z.string(),
+        amount: z.number().int(),
+        amountRefunded: z.number().int(),
+        currency: z.string(),
+        paid: z.boolean(),
+        description: z.string().nullable(),
+        invoiceId: z.string().nullable(),
+        createdAt: isoDate,
+      }),
+    )
+    .describe(
+      'Compras avulsas e cobranças de fatura; `amountRefunded > 0` indica reembolso',
+    ),
+})
+
+export const placementEventResendSchema = z.strictObject({
+  requeued: z
+    .number()
+    .int()
+    .describe('Eventos reenfileirados (0 ou 1: o evento da rota)'),
+})

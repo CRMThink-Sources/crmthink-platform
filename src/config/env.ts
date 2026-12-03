@@ -107,6 +107,33 @@ export const envSchema = z.object({
     z.number().min(365, 'ADMIN_AUDIT_RETENTION_DAYS mínimo é 365'),
   ),
 
+  /** Portal onde a aba do SPA 1060 vive; o token do placement só vale nele. */
+  PLACEMENT_PORTAL_DOMAIN: z
+    .string()
+    .optional()
+    .default('crmthink.bitrix24.com.br')
+    .transform(value =>
+      value
+        .trim()
+        .replace(/^https?:\/\//i, '')
+        .replace(/\/+$/, '')
+        .toLowerCase(),
+    ),
+  /** `appCode` (registry) do app Bitrix interno dono do placement. Vazio desliga a aba. */
+  PLACEMENT_APP_CODE: z.string().optional().default(''),
+  /** Ids de usuário do Bitrix liberados (vírgula). Vazio: qualquer admin do portal. */
+  PLACEMENT_ALLOWED_USER_IDS: z
+    .string()
+    .optional()
+    .default('')
+    .transform(value =>
+      value
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean),
+    ),
+  PLACEMENT_SESSION_TTL_MINUTES: int(10).pipe(z.number().min(1).max(60)),
+
   STRIPE_SECRET_KEY: z.string().optional().default(''),
   STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
 
@@ -203,6 +230,12 @@ export function buildEnv(source: NodeJS.ProcessEnv = process.env) {
       cookieSecure: !raw.ADMIN_COOKIE_INSECURE,
       trustedDeviceDays: raw.ADMIN_TRUSTED_DEVICE_DAYS,
       auditRetentionDays: raw.ADMIN_AUDIT_RETENTION_DAYS,
+    },
+    placement: {
+      portalDomain: raw.PLACEMENT_PORTAL_DOMAIN,
+      appCode: raw.PLACEMENT_APP_CODE,
+      allowedUserIds: raw.PLACEMENT_ALLOWED_USER_IDS,
+      sessionTtlMs: raw.PLACEMENT_SESSION_TTL_MINUTES * 60_000,
     },
     stripe: {
       secretKey: raw.STRIPE_SECRET_KEY,

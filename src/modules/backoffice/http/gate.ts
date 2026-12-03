@@ -32,7 +32,7 @@ const RANK: Record<OperatorRole, number> = { viewer: 1, operator: 2 }
 const REASON_MAX = 500
 
 /** `X-Admin-Reason`: 1 a 500 caracteres, sem quebra de linha. `null` se ausente. */
-function readReason(req: Request): string | null {
+export function readReason(req: Request): string | null {
   const raw = req.headers['x-admin-reason']
   if (raw === undefined) return null
   const reason = (Array.isArray(raw) ? raw.join(',') : raw).trim()

@@ -1,6 +1,8 @@
 import type { JsonCache } from '@/shared/infra/cache'
 import type {
   ChargeOrigin,
+  GatewayCustomer,
+  GatewayCustomerBilling,
   GatewayMetadata,
   GatewaySubscriptionState,
   PaymentGateway,
@@ -135,6 +137,18 @@ export class CacheInvalidatingPaymentGateway implements PaymentGateway {
 
   priceKind(priceId: string): Promise<'recurring' | 'one_time'> {
     return this.inner.priceKind(priceId)
+  }
+
+  getCustomer(customerId: string): Promise<GatewayCustomer | null> {
+    return this.inner.getCustomer(customerId)
+  }
+
+  findCustomersDuplicateOf(customerId: string): Promise<GatewayCustomer[]> {
+    return this.inner.findCustomersDuplicateOf(customerId)
+  }
+
+  listCustomerBilling(customerId: string): Promise<GatewayCustomerBilling> {
+    return this.inner.listCustomerBilling(customerId)
   }
 
   /** Webhook de assinatura chegou: a leitura em cache está velha. */

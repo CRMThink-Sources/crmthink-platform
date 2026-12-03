@@ -8747,6 +8747,1420 @@
         }
       }
     },
+    "/placement/api/installations/{id}": {
+      "get": {
+        "operationId": "getPlacementInstallation",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: detalhe da instalação",
+        "description": "Mesmo conteúdo de `GET /admin/installations/{id}`, com a sessão curta da aba. Só vale para a instalação da sessão.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instalação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInstallation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/billing": {
+      "get": {
+        "operationId": "getPlacementBilling",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: assinaturas, compras e faturas do cliente unificado",
+        "description": "Assinaturas do SPA 1142 e, do Stripe, clientes, assinaturas, faturas e cobranças (com reembolsos) de **todos** os clientes ligados por `metadata.duplicate_of`. Só leitura. Se o Stripe falhar, `customers.status` vem `unavailable` e só o portal é devolvido. O conjunto de clientes vem de cache de ~60 s (`customers.readAt`).",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cobrança unificada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementBilling"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/events/{eventId}/resend": {
+      "post": {
+        "operationId": "placementResendEvent",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: reenviar um evento da instalação",
+        "description": "Reabre a janela de reenvio de 24 h de um evento **desta** instalação; evento de outra instalação responde `NOT_FOUND`.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "description": "Id do evento (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Admin-Reason",
+            "in": "header",
+            "required": false,
+            "description": "Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evento reenfileirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementEventResend"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida\n- `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.\n- `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.",
+            "x-error-codes": [
+              "REASON_INVALID",
+              "VALIDATION_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REASON_INVALID": {
+                    "value": {
+                      "error": {
+                        "code": "REASON_INVALID",
+                        "message": "`X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha."
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Corpo ou parâmetros fora do schema; `details` lista `{path, message}`."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `NOT_FOUND`: Rota ou recurso inexistente.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "Rota ou recurso inexistente."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/subscriptions": {
+      "post": {
+        "operationId": "placementCreateManualSubscription",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: criar assinatura manual ou bonificação",
+        "description": "Mesmas regras de `POST /admin/installations/{id}/subscriptions` (inclusive só em produção). O motivo é obrigatório e fica na auditoria.\n\n**Alto impacto:** exige o motivo em `X-Admin-Reason`.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-Admin-Reason",
+            "in": "header",
+            "required": true,
+            "description": "Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Obrigatório: sem ele a resposta é 400 `REASON_REQUIRED`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateManualSubscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Assinatura criada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualSubscriptionCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida\n- `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.\n- `REASON_REQUIRED`: Ação de alto impacto (rotação de chave ou segredo, desativação de app, reenvio em lote, chave do JWT, redefinição de acesso, exclusão e desativação de produto ou plano do catálogo) sem o header `X-Admin-Reason`; nada foi executado.\n- `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.\n- `PLAN_TYPE_MISMATCH`: Plano de assinatura com `intent=purchase` ou avulso com `intent=subscribe`.",
+            "x-error-codes": [
+              "REASON_INVALID",
+              "REASON_REQUIRED",
+              "VALIDATION_ERROR",
+              "PLAN_TYPE_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REASON_INVALID": {
+                    "value": {
+                      "error": {
+                        "code": "REASON_INVALID",
+                        "message": "`X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha."
+                      }
+                    }
+                  },
+                  "REASON_REQUIRED": {
+                    "value": {
+                      "error": {
+                        "code": "REASON_REQUIRED",
+                        "message": "Ação de alto impacto (rotação de chave ou segredo, desativação de app, reenvio em lote, chave do JWT, redefinição de acesso, exclusão e desativação de produto ou plano do catálogo) sem o header `X-Admin-Reason`; nada foi executado."
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Corpo ou parâmetros fora do schema; `details` lista `{path, message}`."
+                      }
+                    }
+                  },
+                  "PLAN_TYPE_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLAN_TYPE_MISMATCH",
+                        "message": "Plano de assinatura com `intent=purchase` ou avulso com `intent=subscribe`."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.\n- `PLAN_NOT_FOUND`: Plano inexistente ou de produto não vinculado ao app.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND",
+              "PLAN_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  },
+                  "PLAN_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "PLAN_NOT_FOUND",
+                        "message": "Plano inexistente ou de produto não vinculado ao app."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito\n- `INSTALLATION_NOT_ACTIVE`: Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409).\n- `SUBSCRIPTION_ALREADY_EXISTS`: A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente.\n- `SUBSCRIPTIONS_READ_ONLY`: Assinaturas manuais só são criadas no ambiente de produção; fora dela a rota é somente leitura.\n- `BILLING_BUSY`: Outra operação de cobrança da mesma instalação está em andamento.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_ACTIVE",
+              "SUBSCRIPTION_ALREADY_EXISTS",
+              "SUBSCRIPTIONS_READ_ONLY",
+              "BILLING_BUSY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_ACTIVE": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_ACTIVE",
+                        "message": "Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409)."
+                      }
+                    }
+                  },
+                  "SUBSCRIPTION_ALREADY_EXISTS": {
+                    "value": {
+                      "error": {
+                        "code": "SUBSCRIPTION_ALREADY_EXISTS",
+                        "message": "A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente."
+                      }
+                    }
+                  },
+                  "SUBSCRIPTIONS_READ_ONLY": {
+                    "value": {
+                      "error": {
+                        "code": "SUBSCRIPTIONS_READ_ONLY",
+                        "message": "Assinaturas manuais só são criadas no ambiente de produção; fora dela a rota é somente leitura."
+                      }
+                    }
+                  },
+                  "BILLING_BUSY": {
+                    "value": {
+                      "error": {
+                        "code": "BILLING_BUSY",
+                        "message": "Outra operação de cobrança da mesma instalação está em andamento."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Não processável\n- `PLAN_INACTIVE`: Plano ou produto inativo.\n- `INVALID_PERIOD`: Período da assinatura inválido: data inexistente, fim igual ou anterior ao início, ou mais de 24 meses.",
+            "x-error-codes": [
+              "PLAN_INACTIVE",
+              "INVALID_PERIOD"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLAN_INACTIVE": {
+                    "value": {
+                      "error": {
+                        "code": "PLAN_INACTIVE",
+                        "message": "Plano ou produto inativo."
+                      }
+                    }
+                  },
+                  "INVALID_PERIOD": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_PERIOD",
+                        "message": "Período da assinatura inválido: data inexistente, fim igual ou anterior ao início, ou mais de 24 meses."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Falha em serviço externo\n- `SUBSCRIPTION_WRITE_FAILED`: O Bitrix aceitou a criação da assinatura, mas a releitura não confere com o pedido. `details` traz `{ id, created, lost }` com o item criado e os campos que divergem; nenhum evento foi enviado ao app.",
+            "x-error-codes": [
+              "SUBSCRIPTION_WRITE_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "SUBSCRIPTION_WRITE_FAILED": {
+                    "value": {
+                      "error": {
+                        "code": "SUBSCRIPTION_WRITE_FAILED",
+                        "message": "O Bitrix aceitou a criação da assinatura, mas a releitura não confere com o pedido. `details` traz `{ id, created, lost }` com o item criado e os campos que divergem; nenhum evento foi enviado ao app."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/timeline": {
+      "get": {
+        "operationId": "getPlacementTimeline",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: linha do tempo da instalação",
+        "description": "Mesmo conteúdo de `GET /admin/installations/{id}/timeline`.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Itens por página (1 a 200, padrão 50)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` da página anterior",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Tipos separados por vírgula: `install_attempt`, `event`, `purchase`, `admin_action`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Início (ISO 8601 ou `AAAA-MM-DD`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Fim (ISO 8601, ou `AAAA-MM-DD` incluindo o dia inteiro)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Itens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationTimeline"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida\n- `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.",
+            "x-error-codes": [
+              "VALIDATION_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Corpo ou parâmetros fora do schema; `details` lista `{path, message}`."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/token/refresh": {
+      "post": {
+        "operationId": "placementForceTokenRefresh",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: forçar a renovação do token do Bitrix",
+        "description": "Mesmas regras de `POST /admin/installations/{id}/token/refresh`. Nunca devolve o token.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-Admin-Reason",
+            "in": "header",
+            "required": false,
+            "description": "Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token renovado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationTokenRefreshed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida\n- `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.",
+            "x-error-codes": [
+              "REASON_INVALID"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REASON_INVALID": {
+                    "value": {
+                      "error": {
+                        "code": "REASON_INVALID",
+                        "message": "`X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito\n- `INSTALLATION_NOT_ACTIVE`: Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409).\n- `AUTH_ERROR`: Credencial do Bitrix inválida; é preciso reinstalar o app.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_ACTIVE",
+              "AUTH_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_ACTIVE": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_ACTIVE",
+                        "message": "Sem instalação `ACTIVE` do app no portal (sessão: 403; checkout e renovação forçada de token pelo operador: 409)."
+                      }
+                    }
+                  },
+                  "AUTH_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ERROR",
+                        "message": "Credencial do Bitrix inválida; é preciso reinstalar o app."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Falha em serviço externo\n- `TOKEN_REFRESH_FAILED`: O OAuth do Bitrix falhou ao renovar o token. Na renovação forçada pelo operador, `details.reason` traz o código devolvido (ex.: `invalid_grant`) e a falha conta nas falhas da credencial.",
+            "x-error-codes": [
+              "TOKEN_REFRESH_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TOKEN_REFRESH_FAILED": {
+                    "value": {
+                      "error": {
+                        "code": "TOKEN_REFRESH_FAILED",
+                        "message": "O OAuth do Bitrix falhou ao renovar o token. Na renovação forçada pelo operador, `details.reason` traz o código devolvido (ex.: `invalid_grant`) e a falha conta nas falhas da credencial."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Indisponível\n- `BITRIX_UNAVAILABLE`: O portal Bitrix24 não respondeu a tempo.\n- `TOKEN_REFRESH_BUSY`: Outra renovação do mesmo token está em andamento.",
+            "x-error-codes": [
+              "BITRIX_UNAVAILABLE",
+              "TOKEN_REFRESH_BUSY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "BITRIX_UNAVAILABLE": {
+                    "value": {
+                      "error": {
+                        "code": "BITRIX_UNAVAILABLE",
+                        "message": "O portal Bitrix24 não respondeu a tempo."
+                      }
+                    }
+                  },
+                  "TOKEN_REFRESH_BUSY": {
+                    "value": {
+                      "error": {
+                        "code": "TOKEN_REFRESH_BUSY",
+                        "message": "Outra renovação do mesmo token está em andamento."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/api/installations/{id}/trial": {
+      "post": {
+        "operationId": "placementStartTrial",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba: conceder trial",
+        "description": "Mesmas regras de `POST /admin/installations/{id}/trial`. Auditado com o usuário do Bitrix.",
+        "security": [
+          {
+            "placementSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id da instalação (`installationId`)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-Admin-Reason",
+            "in": "header",
+            "required": false,
+            "description": "Motivo da ação, de 1 a 500 caracteres, em uma linha; fica na auditoria. Opcional.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Trial iniciado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialStarted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida\n- `REASON_INVALID`: `X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha.\n- `VALIDATION_ERROR`: Corpo ou parâmetros fora do schema; `details` lista `{path, message}`.",
+            "x-error-codes": [
+              "REASON_INVALID",
+              "VALIDATION_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REASON_INVALID": {
+                    "value": {
+                      "error": {
+                        "code": "REASON_INVALID",
+                        "message": "`X-Admin-Reason` com mais de 500 caracteres ou com quebra de linha."
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Corpo ou parâmetros fora do schema; `details` lista `{path, message}`."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado\n- `UNAUTHORIZED`: Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento).",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Credencial ausente ou inválida (chave de API, token de operador, sessão do backoffice ausente ou expirada, ou auth do evento)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Proibido\n- `PLACEMENT_SESSION_MISMATCH`: A sessão da página foi emitida para outra instalação.",
+            "x-error-codes": [
+              "PLACEMENT_SESSION_MISMATCH"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PLACEMENT_SESSION_MISMATCH": {
+                    "value": {
+                      "error": {
+                        "code": "PLACEMENT_SESSION_MISMATCH",
+                        "message": "A sessão da página foi emitida para outra instalação."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado\n- `INSTALLATION_NOT_FOUND`: Instalação inexistente, de outro app ou desvinculada do SPA 1060.\n- `APP_NOT_FOUND`: appCode não cadastrado ou inativo.",
+            "x-error-codes": [
+              "INSTALLATION_NOT_FOUND",
+              "APP_NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "INSTALLATION_NOT_FOUND",
+                        "message": "Instalação inexistente, de outro app ou desvinculada do SPA 1060."
+                      }
+                    }
+                  },
+                  "APP_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "APP_NOT_FOUND",
+                        "message": "appCode não cadastrado ou inativo."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito\n- `TRIAL_ALREADY_USED`: A instalação já usou o trial (na rota de operador, também quando o trial está vigente).\n- `SUBSCRIPTION_ALREADY_EXISTS`: A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente.\n- `BILLING_BUSY`: Outra operação de cobrança da mesma instalação está em andamento.",
+            "x-error-codes": [
+              "TRIAL_ALREADY_USED",
+              "SUBSCRIPTION_ALREADY_EXISTS",
+              "BILLING_BUSY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TRIAL_ALREADY_USED": {
+                    "value": {
+                      "error": {
+                        "code": "TRIAL_ALREADY_USED",
+                        "message": "A instalação já usou o trial (na rota de operador, também quando o trial está vigente)."
+                      }
+                    }
+                  },
+                  "SUBSCRIPTION_ALREADY_EXISTS": {
+                    "value": {
+                      "error": {
+                        "code": "SUBSCRIPTION_ALREADY_EXISTS",
+                        "message": "A instalação já tem assinatura vigente (Stripe ou manual, ativa ou em atraso). Na criação pelo operador, `details` traz `{ subscriptionId, modality, status }` da existente."
+                      }
+                    }
+                  },
+                  "BILLING_BUSY": {
+                    "value": {
+                      "error": {
+                        "code": "BILLING_BUSY",
+                        "message": "Outra operação de cobrança da mesma instalação está em andamento."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Não processável\n- `TRIAL_NOT_CONFIGURED`: O app não tem trial configurado.",
+            "x-error-codes": [
+              "TRIAL_NOT_CONFIGURED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TRIAL_NOT_CONFIGURED": {
+                    "value": {
+                      "error": {
+                        "code": "TRIAL_NOT_CONFIGURED",
+                        "message": "O app não tem trial configurado."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/placement/assets/app.css": {
+      "get": {
+        "operationId": "getPlacementCss",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Estilo da aba",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CSS",
+            "content": {
+              "text/css": {}
+            }
+          }
+        }
+      }
+    },
+    "/placement/assets/app.js": {
+      "get": {
+        "operationId": "getPlacementScript",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Script da aba",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "JavaScript",
+            "content": {
+              "application/javascript": {}
+            }
+          }
+        }
+      }
+    },
+    "/placement/installation": {
+      "get": {
+        "operationId": "getPlacementHint",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Aba da SPA 1060: acesso direto (só orienta)",
+        "description": "Fora do Bitrix a rota só explica como abrir a aba e nunca mostra dados de instalação.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Página HTML",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "openPlacement",
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Abrir a aba da instalação (POST do Bitrix)",
+        "description": "Handler do placement `CRM_DYNAMIC_1060_DETAIL_TAB`, chamado pelo Bitrix ao abrir a aba. O `AUTH_ID` é validado no portal configurado (`PLACEMENT_PORTAL_DOMAIN`) com `user.current` e `user.admin`; o `DOMAIN` do corpo só é conferido, nunca usado para validar. Responde HTML: a página, ou uma mensagem em 400 (corpo incompleto), 403 (portal diferente, token recusado ou usuário sem acesso), 404 (aba desligada ou item sem instalação) e 503 (Bitrix indisponível). A página só pode ser embutida pelo portal (`frame-ancestors`).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementOpenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Página da instalação",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "400": {
+            "description": "Corpo incompleto (HTML)",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "403": {
+            "description": "Acesso negado (HTML)",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "404": {
+            "description": "Aba desligada ou item sem instalação (HTML)",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "503": {
+            "description": "Bitrix indisponível (HTML)",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    },
     "/v1/billing-portal-sessions": {
       "post": {
         "operationId": "createBillingPortalSession",
@@ -13052,6 +14466,11 @@
         "scheme": "bearer",
         "description": "Credencial de script (`ADMIN_API_TOKENS`), vale como papel `operator` e aparece na auditoria como `token:<prefixo>`. Nunca a chave de um app."
       },
+      "placementSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Sessão curta da aba da SPA 1060 (`Authorization: Bearer <token>`), emitida ao abrir a aba dentro do portal CRMThink e presa a uma instalação. Aparece na auditoria como `bitrix:<id do usuário>`. Não vale em `/admin/*`."
+      },
       "stripeSignature": {
         "type": "apiKey",
         "in": "header",
@@ -16501,6 +17920,348 @@
           "duplicate"
         ],
         "additionalProperties": false
+      },
+      "PlacementBilling": {
+        "type": "object",
+        "properties": {
+          "customers": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "no_customer",
+                  "unavailable"
+                ],
+                "description": "`no_customer`: nenhuma assinatura da instalação passou pelo Stripe; `unavailable`: o Stripe falhou ou limitou as chamadas"
+              },
+              "readAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Quando o Stripe foi consultado (cache de ~60 s)"
+              },
+              "originalId": {
+                "description": "Raiz da cadeia de `duplicate_of`",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "customer_not_found",
+                    "original_not_found",
+                    "cycle",
+                    "truncated"
+                  ]
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "duplicateOf": {
+                      "description": "`metadata.duplicate_of` do cliente no Stripe",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "isSeed": {
+                      "type": "boolean",
+                      "description": "É o cliente ligado à instalação"
+                    },
+                    "dashboardUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "name",
+                    "duplicateOf",
+                    "isSeed",
+                    "dashboardUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "status",
+              "readAt",
+              "originalId",
+              "warnings",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "portalSubscriptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "modality": {
+                  "type": "string"
+                },
+                "planId": {
+                  "type": "integer"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cancelAtPeriodEnd": {
+                  "type": "boolean"
+                },
+                "gatewaySubscriptionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "modality",
+                "planId",
+                "periodStart",
+                "periodEnd",
+                "cancelAtPeriodEnd",
+                "gatewaySubscriptionId"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Assinaturas do SPA 1142, da mais nova para a mais antiga"
+          },
+          "stripeSubscriptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customerId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "periodEnd": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancelAtPeriodEnd": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "customerId",
+                "status",
+                "periodEnd",
+                "cancelAtPeriodEnd"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customerId": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amountPaid": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "hostedUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "customerId",
+                "number",
+                "status",
+                "amountPaid",
+                "currency",
+                "createdAt",
+                "hostedUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customerId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "amountRefunded": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "paid": {
+                  "type": "boolean"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "invoiceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "customerId",
+                "amount",
+                "amountRefunded",
+                "currency",
+                "paid",
+                "description",
+                "invoiceId",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Compras avulsas e cobranças de fatura; `amountRefunded > 0` indica reembolso"
+          }
+        },
+        "required": [
+          "customers",
+          "portalSubscriptions",
+          "stripeSubscriptions",
+          "invoices",
+          "charges"
+        ],
+        "additionalProperties": false
+      },
+      "PlacementEventResend": {
+        "type": "object",
+        "properties": {
+          "requeued": {
+            "type": "integer",
+            "description": "Eventos reenfileirados (0 ou 1: o evento da rota)"
+          }
+        },
+        "required": [
+          "requeued"
+        ],
+        "additionalProperties": false
+      },
+      "PlacementOpenRequest": {
+        "type": "object",
+        "properties": {
+          "AUTH_ID": {
+            "type": "string",
+            "minLength": 1
+          },
+          "DOMAIN": {
+            "type": "string",
+            "minLength": 1
+          },
+          "PLACEMENT_OPTIONS": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "AUTH_ID",
+          "DOMAIN"
+        ]
       },
       "PlanList": {
         "type": "object",

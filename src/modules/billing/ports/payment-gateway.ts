@@ -107,6 +107,51 @@ export type ChargeOrigin = {
   metadata: GatewayMetadata | null
 } | null
 
+/** Cliente do gateway, só com o que a visão unificada precisa. */
+export type GatewayCustomer = {
+  id: string
+  email: string | null
+  name: string | null
+  /** `metadata.duplicate_of`: id do cliente original, quando este é duplicata. */
+  duplicateOf: string | null
+  createdAt: Date
+}
+
+export type GatewayCustomerSubscription = {
+  id: string
+  rawStatus: string
+  periodEnd: Date | null
+  cancelAtPeriodEnd: boolean
+}
+
+export type GatewayCustomerInvoice = {
+  id: string
+  number: string | null
+  status: string | null
+  amountPaid: number
+  currency: string
+  createdAt: Date
+  hostedUrl: string | null
+}
+
+/** Cobrança (assinatura ou compra avulsa) com o valor já estornado. */
+export type GatewayCustomerCharge = {
+  id: string
+  amount: number
+  amountRefunded: number
+  currency: string
+  paid: boolean
+  description: string | null
+  invoiceId: string | null
+  createdAt: Date
+}
+
+export type GatewayCustomerBilling = {
+  subscriptions: GatewayCustomerSubscription[]
+  invoices: GatewayCustomerInvoice[]
+  charges: GatewayCustomerCharge[]
+}
+
 export class GatewaySignatureError extends Error {
   constructor(detail: string) {
     super(`Assinatura do evento do gateway inválida: ${detail}`)
@@ -195,4 +240,13 @@ export interface PaymentGateway {
 
   /** Tipo do price: recorrente ou pagamento único (para conferir o cadastro). */
   priceKind(priceId: string): Promise<'recurring' | 'one_time'>
+
+  /** Cliente pelo id; `null` quando não existe mais ou foi apagado. Só leitura. */
+  getCustomer(customerId: string): Promise<GatewayCustomer | null>
+
+  /** Clientes cujo `metadata.duplicate_of` aponta para `customerId`. Só leitura. */
+  findCustomersDuplicateOf(customerId: string): Promise<GatewayCustomer[]>
+
+  /** Assinaturas, faturas e cobranças de um cliente. Só leitura. */
+  listCustomerBilling(customerId: string): Promise<GatewayCustomerBilling>
 }
